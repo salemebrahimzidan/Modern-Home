@@ -27,13 +27,16 @@ export default function Navbar() {
     () => [
       { to: '/', label: t('nav.home') },
       { to: '/products', label: t('nav.products') },
-      { to: '/account/orders', label: t('account.orders') },
+      {
+        to: session ? '/account/orders' : '/my-orders',
+        label: t('account.orders'),
+      },
       { to: '/categories', label: t('nav.categories') },
       { to: '/offers', label: t('nav.offers') },
       { to: '/about', label: t('nav.about') },
       { to: '/contact', label: t('nav.contact') },
     ],
-    [t],
+    [session, t],
   )
 
   useEffect(() => {
@@ -78,7 +81,7 @@ export default function Navbar() {
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.to === '/' || link.to === '/account/orders'}
+              end={link.to === '/' || link.to === '/account/orders' || link.to === '/my-orders'}
               className={({ isActive }) =>
                 isActive ? 'font-semibold text-accent' : 'text-muted hover:text-ink'
               }

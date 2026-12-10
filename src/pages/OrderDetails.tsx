@@ -6,6 +6,7 @@ import {
   Check,
   ClipboardList,
   Clock,
+  Copy,
   MapPin,
   Package,
   Settings,
@@ -17,7 +18,10 @@ import {
 import Button from '../components/common/Button'
 import EmptyState from '../components/common/EmptyState'
 import Loading from '../components/common/Loading'
+import WhatsAppIcon from '../components/common/WhatsAppIcon'
+import { useAuth } from '../context/AuthContext'
 import { useLocale } from '../hooks/useLocale'
+import { usePageSeo } from '../hooks/usePageSeo'
 import type { Locale } from '../i18n/types'
 import type { TranslationKey } from '../i18n/translations'
 import {
@@ -30,6 +34,7 @@ import {
 import { formatCurrency } from '../utils/currency'
 import { getGuestOrderAccess } from '../utils/guestOrders'
 import { isValidEgyptianPhone } from '../utils/validation'
+import { openWhatsApp } from '../utils/whatsapp'
 
 const STEP_ICONS = {
   pending: ClipboardList,
@@ -117,12 +122,23 @@ async function loadOrder(orderId: string): Promise<{ order: StoreOrder | null; g
 export default function OrderDetails() {
   const { id } = useParams()
   const { locale, t } = useLocale()
+  const { session } = useAuth()
   const [order, setOrder] = useState<StoreOrder | null | undefined>(undefined)
   const [guest, setGuest] = useState(false)
   const [error, setError] = useState('')
   const [senderPhone, setSenderPhone] = useState('')
   const [reference, setReference] = useState('')
   const [notice, setNotice] = useState('')
+  const [copied, setCopied] = useState(false)
+  /** Visitor confirmation card — only when there is no account session. */
+  const isVisitor = guest && !session
+
+  const pageTitle = order
+    ? isVisitor
+      ? t('account.guestSeoTitle', { reference: order.reference })
+      : t('account.seoTitleWithRef', { reference: order.reference })
+    : t('account.seoTitle')
+  usePageSeo(pageTitle)
 
   useEffect(() => {
     if (!id) return
@@ -182,8 +198,78 @@ export default function OrderDetails() {
   const BackIcon = locale === 'ar' ? ArrowRight : ArrowLeft
   const history = [...order.events].reverse()
   const itemsTotal = order.items.reduce((sum, item) => sum + item.lineTotal, 0)
-  const backTo = guest ? '/' : '/account/orders'
-  const backLabel = guest ? t('nav.home') : t('account.orders')
+  const backTo = isVisitor ? '/my-orders' : '/account/orders'
+  const backLabel = isVisitor ? t('account.guestOrders') : t('account.orders')
+
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText(order.reference)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setNotice(order.reference)
+    }
+  }
+
+  function askAboutOrder() {
+    const message =
+      locale === 'ar'
+        ? `مرحباً مودرن هوم\nأريد الاستفسار عن الطلب رقم: ${order.reference}`
+        : `Hello Modern Home\nI would like to ask about order number: ${order.reference}`
+    openWhatsApp(message)
+  }
+
+  if (isVisitor) {
+    return (
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+        <Link to="/my-orders" className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent">
+          <BackIcon size={16} aria-hidden />
+          {t('account.guestOrders')}
+        </Link>
+        <div className="mt-6 rounded-2xl border border-[#86efac] bg-[#f0fdf4] p-4 sm:p-5">
+          <p className="text-sm font-semibold text-[#166534]">{t('account.guestOrderSaved')}</p>
+          <p className="mt-1 text-sm leading-6 text-[#3f6212]">{t('account.guestOrderHint')}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="min-w-0 rounded-xl border border-[#bbf7d0] bg-white px-4 py-3">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-[#667085]">
+                {t('account.reference')}
+              </p>
+              <p className="mt-1 break-all font-display text-2xl text-[#14532d] sm:text-3xl" dir="ltr">
+                {order.reference}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void copyReference()}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#86efac] bg-white px-4 py-3 text-sm font-medium text-[#166534] hover:bg-[#ecfdf3]"
+            >
+              <Copy size={16} aria-hidden />
+              {copied ? t('account.referenceCopied') : t('account.copyReference')}
+            </button>
+            <button
+              type="button"
+              onClick={askAboutOrder}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#128C7E] px-4 py-3 text-sm font-medium text-white hover:bg-[#0f7a6e]"
+            >
+              <WhatsAppIcon size={16} />
+              {t('account.askAboutOrder')}
+            </button>
+          </div>
+          <p className="mt-4 text-sm text-[#3f6212]">
+            {t(paymentKey)}
+            {' · '}
+            {formatCurrency(order.total, locale)}
+          </p>
+          <Link
+            to="/my-orders"
+            className="mt-4 inline-flex text-sm font-medium text-[#166534] underline-offset-2 hover:underline"
+          >
+            {t('account.viewMyOrders')}
+          </Link>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
@@ -196,7 +282,9 @@ export default function OrderDetails() {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs text-muted">{t('account.reference')}</p>
-            <h1 className="mt-1 break-all font-display text-3xl text-ink sm:text-4xl">{order.reference}</h1>
+            <h1 className="mt-1 break-all font-display text-3xl text-ink sm:text-4xl" dir="ltr">
+              {order.reference}
+            </h1>
             <p className="mt-2 text-sm text-muted">
               <time dateTime={order.createdAt}>{formatWhen(order.createdAt, locale)}</time>
               {' · '}

@@ -56,7 +56,7 @@ export default function MobileMenu({ open, links, onClose }: MobileMenuProps) {
             <NavLink
               key={link.to}
               to={link.to}
-              end={link.to === '/' || link.to === '/account/orders'}
+              end={link.to === '/' || link.to === '/account/orders' || link.to === '/my-orders'}
               onClick={onClose}
               className={({ isActive }) => (isActive ? 'is-active' : undefined)}
             >
