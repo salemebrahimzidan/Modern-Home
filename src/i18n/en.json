@@ -243,7 +243,10 @@
     "nameRequired": "Name is required",
     "phoneRequired": "Phone number is required",
     "phoneInvalid": "Please enter a valid Egyptian phone number",
-    "addressRequired": "Address is required"
+    "addressRequired": "Address is required",
+    "governorateRequired": "Choose the governorate",
+    "cityRequired": "Enter the city",
+    "streetRequired": "Enter the street name"
   },
   "whatsapp": {
     "orderGreeting": "Hello, I would like to place a new order.",
@@ -271,6 +274,18 @@
   "checkout": {
     "governorate": "Governorate",
     "city": "City",
+    "area": "Area / district",
+    "areaPlaceholder": "e.g. Nasr City, Dokki...",
+    "street": "Street",
+    "streetPlaceholder": "Street name and number",
+    "building": "Building",
+    "buildingPlaceholder": "No.",
+    "floor": "Floor",
+    "floorPlaceholder": "Floor",
+    "apartment": "Apt",
+    "apartmentPlaceholder": "Apt",
+    "landmark": "Landmark (optional)",
+    "landmarkPlaceholder": "Near a known place...",
     "method": "Payment method",
     "cod": "Cash on delivery",
     "vodafone": "Vodafone Cash",
@@ -281,10 +296,14 @@
     "place": "Place order",
     "placing": "Placing order...",
     "signInRequired": "Sign in to place an order. Browsing and adding products does not require an account.",
+    "guestOk": "No account needed — enter your name, phone, and address to place the order.",
+    "guestUnavailable": "Guest checkout is not set up on the server yet. Ask the store to run the guest checkout migration, or sign in to place the order.",
     "failed": "The order could not be placed"
   },
   "account": {
     "title": "My account",
+    "guest": "Guest",
+    "saveAccount": "Create an account to keep your orders",
     "orders": "My orders",
     "empty": "No orders yet",
     "tracking": "Order tracking",

@@ -1,5 +1,7 @@
+import { useMemo } from 'react'
 import { useCatalog } from '../../context/CatalogContext'
 import { useLocale } from '../../hooks/useLocale'
+import { categoriesWithProducts } from '../../services/catalog'
 import { ProductCardSkeleton } from '../common/Loading'
 import ProductFilters from './ProductFilters'
 import ProductGrid, { ProductGridShell } from './ProductGrid'
@@ -44,7 +46,11 @@ export default function CatalogBrowser({
   emptyDescription,
 }: CatalogBrowserProps) {
   const { t } = useLocale()
-  const { categories } = useCatalog()
+  const { categories, products } = useCatalog()
+  const filterCategories = useMemo(
+    () => categoriesWithProducts(categories, products),
+    [categories, products],
+  )
 
   return (
     <div id={anchorId}>
@@ -58,7 +64,7 @@ export default function CatalogBrowser({
 
       <ProductSearch value={query.search} onChange={(value) => onChange('search', value)} />
       <ProductFilters
-        categories={categories}
+        categories={filterCategories}
         categorySlug={query.categorySlug}
         sort={query.sort}
         minPrice={query.minPrice}

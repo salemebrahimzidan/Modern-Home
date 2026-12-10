@@ -20,8 +20,15 @@ import Loading from '../components/common/Loading'
 import { useLocale } from '../hooks/useLocale'
 import type { Locale } from '../i18n/types'
 import type { TranslationKey } from '../i18n/translations'
-import { fetchOrder, submitVodafoneProof, type StoreOrder } from '../services/orders'
+import {
+  fetchGuestOrder,
+  fetchOrder,
+  submitGuestVodafoneProof,
+  submitVodafoneProof,
+  type StoreOrder,
+} from '../services/orders'
 import { formatCurrency } from '../utils/currency'
+import { getGuestOrderAccess } from '../utils/guestOrders'
 import { isValidEgyptianPhone } from '../utils/validation'
 
 const STEP_ICONS = {
@@ -97,10 +104,21 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+async function loadOrder(orderId: string): Promise<{ order: StoreOrder | null; guest: boolean }> {
+  const guestAccess = getGuestOrderAccess(orderId)
+  if (guestAccess) {
+    const order = await fetchGuestOrder(orderId, guestAccess.accessToken)
+    if (order) return { order, guest: true }
+  }
+  const order = await fetchOrder(orderId)
+  return { order, guest: false }
+}
+
 export default function OrderDetails() {
   const { id } = useParams()
   const { locale, t } = useLocale()
   const [order, setOrder] = useState<StoreOrder | null | undefined>(undefined)
+  const [guest, setGuest] = useState(false)
   const [error, setError] = useState('')
   const [senderPhone, setSenderPhone] = useState('')
   const [reference, setReference] = useState('')
@@ -109,9 +127,11 @@ export default function OrderDetails() {
   useEffect(() => {
     if (!id) return
     let active = true
-    void fetchOrder(id)
-      .then((data) => {
-        if (active) setOrder(data)
+    void loadOrder(id)
+      .then((result) => {
+        if (!active) return
+        setGuest(result.guest)
+        setOrder(result.order)
       })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : t('checkout.failed'))
@@ -123,17 +143,24 @@ export default function OrderDetails() {
 
   async function sendProof(event: FormEvent) {
     event.preventDefault()
-    if (!order) return
+    if (!order || !id) return
     if (!isValidEgyptianPhone(senderPhone) || reference.trim().length < 4) {
       setError(t('checkout.referenceRequired'))
       return
     }
     setError('')
     try {
-      await submitVodafoneProof(order.id, senderPhone, reference)
+      if (guest) {
+        const access = getGuestOrderAccess(order.id)
+        if (!access) throw new Error(t('checkout.failed'))
+        await submitGuestVodafoneProof(order.id, access.accessToken, senderPhone, reference)
+      } else {
+        await submitVodafoneProof(order.id, senderPhone, reference)
+      }
       setNotice(t('account.proofSent'))
-      const next = await fetchOrder(order.id)
-      setOrder(next)
+      const next = await loadOrder(order.id)
+      setGuest(next.guest)
+      setOrder(next.order)
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t('checkout.failed'))
     }
@@ -142,19 +169,27 @@ export default function OrderDetails() {
   if (error && !order) return <p className="mx-auto max-w-3xl px-4 py-10 text-danger">{error}</p>
   if (order === undefined) return <Loading label={t('common.loading')} />
   if (!order) {
-    return <EmptyState title={t('product.notFoundTitle')} actionLabel={t('account.orders')} actionTo="/account/orders" />
+    return (
+      <EmptyState
+        title={t('product.notFoundTitle')}
+        actionLabel={guest ? t('nav.home') : t('account.orders')}
+        actionTo={guest ? '/' : '/account/orders'}
+      />
+    )
   }
 
   const paymentKey = order.paymentMethod === 'vodafone_cash' ? 'checkout.vodafone' : 'checkout.cod'
   const BackIcon = locale === 'ar' ? ArrowRight : ArrowLeft
   const history = [...order.events].reverse()
   const itemsTotal = order.items.reduce((sum, item) => sum + item.lineTotal, 0)
+  const backTo = guest ? '/' : '/account/orders'
+  const backLabel = guest ? t('nav.home') : t('account.orders')
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-      <Link to="/account/orders" className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent">
+      <Link to={backTo} className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent">
         <BackIcon size={16} aria-hidden />
-        {t('account.orders')}
+        {backLabel}
       </Link>
 
       <div className="mt-6 border-b border-mist pb-6">
@@ -204,12 +239,19 @@ export default function OrderDetails() {
                     <MapPin size={15} className="text-[#ea580c]" aria-hidden />
                     {t('account.address')}
                   </span>
-                  <dd className="text-end font-medium text-[#121826]">
-                    {order.street}
-                    {locale === 'ar' ? '، ' : ', '}
-                    {order.city}
-                    {locale === 'ar' ? '، ' : ', '}
-                    {order.governorate}
+                  <dd className="text-end font-medium leading-6 text-[#121826]">
+                    {[
+                      order.street,
+                      order.building ? `${t('checkout.building')} ${order.building}` : '',
+                      order.floor ? `${t('checkout.floor')} ${order.floor}` : '',
+                      order.apartment ? `${t('checkout.apartment')} ${order.apartment}` : '',
+                      order.area,
+                      order.city,
+                      order.governorate,
+                      order.landmark,
+                    ]
+                      .filter(Boolean)
+                      .join(locale === 'ar' ? '، ' : ', ')}
                   </dd>
                 </div>
               </dl>

@@ -205,6 +205,17 @@ export function getCategoryBySlug(
   return categories.find((category) => category.slug === slug)
 }
 
+/** Categories that currently have at least one visible product. */
+export function categoriesWithProducts(
+  categories: Category[],
+  products: Product[],
+): Category[] {
+  const populated = new Set(
+    products.filter((product) => product.isVisible).map((product) => product.categoryId),
+  )
+  return categories.filter((category) => populated.has(category.id))
+}
+
 export function getCategoryName(
   categories: Category[],
   categoryId: string,

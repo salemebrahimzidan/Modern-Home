@@ -26,6 +26,8 @@ export interface CartContextValue {
   increaseQuantity: (variantId: string) => void
   decreaseQuantity: (variantId: string) => void
   clearCart: () => void
+  /** Push local lines to the server cart for checkout (skips the merge effect race). */
+  prepareCheckout: (userId: string) => Promise<void>
   getCartTotal: () => number
   getCartItemsCount: () => number
 }
@@ -54,6 +56,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   )
   const itemsRef = useRef(items)
   const mergedFor = useRef<string | null>(null)
+  const syncLock = useRef(0)
   const previousUser = useRef<string | null | undefined>(undefined)
 
   useEffect(() => {
@@ -87,6 +90,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!userId || !ready || mergedFor.current === userId) return
     mergedFor.current = userId
     const local = itemsRef.current
+    const lock = ++syncLock.current
     let active = true
 
     void (async () => {
@@ -94,10 +98,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         for (const item of local) {
           await writeRemoteLine(userId, item.variantId, item.quantity)
         }
+        if (!active || lock !== syncLock.current) return
         const remote = await fetchRemoteCart(userId, products)
-        if (active) setItems(remote)
+        if (active && lock === syncLock.current) setItems(remote)
       } catch {
-        if (active) showToast(t('cart.syncFailed'), 'error')
+        if (active && lock === syncLock.current) showToast(t('cart.syncFailed'), 'error')
       }
     })()
 
@@ -105,6 +110,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
       active = false
     }
   }, [products, ready, session, showToast, t])
+
+  const prepareCheckout = useCallback(async (userId: string) => {
+    mergedFor.current = userId
+    const lock = ++syncLock.current
+    const local = itemsRef.current
+    if (local.length === 0) throw new Error('CART_EMPTY')
+    for (const item of local) {
+      await writeRemoteLine(userId, item.variantId, item.quantity)
+    }
+    if (lock !== syncLock.current) throw new Error('CART_SYNC_INTERRUPTED')
+  }, [])
 
   const persist = useCallback(
     (variantId: string, quantity: number) => {
@@ -209,6 +225,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       increaseQuantity,
       decreaseQuantity,
       clearCart,
+      prepareCheckout,
       getCartTotal,
       getCartItemsCount,
     }),
@@ -219,6 +236,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       increaseQuantity,
       decreaseQuantity,
       clearCart,
+      prepareCheckout,
       getCartTotal,
       getCartItemsCount,
     ],

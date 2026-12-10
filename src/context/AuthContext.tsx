@@ -20,6 +20,7 @@ interface AuthContextValue {
   session: Session | null
   user: User | null
   profile: Profile | null
+  isAnonymous: boolean
   signIn: (email: string, password: string) => Promise<string | null>
   signUp: (input: {
     email: string
@@ -27,6 +28,8 @@ interface AuthContextValue {
     fullName: string
     phone: string
   }) => Promise<string | null>
+  /** Returns a session for checkout — keeps existing users, otherwise signs in anonymously. */
+  ensureSession: () => Promise<Session>
   signOut: () => Promise<void>
 }
 
@@ -106,6 +109,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
+  const ensureSession = useCallback(async () => {
+    const current = await supabase.auth.getSession()
+    if (current.data.session) return current.data.session
+
+    const { data, error } = await supabase.auth.signInAnonymously()
+    if (error) throw error
+    if (!data.session) throw new Error('GUEST_SESSION_FAILED')
+    setSession(data.session)
+    return data.session
+  }, [])
+
   const signOut = useCallback(async () => {
     await supabase.auth.signOut()
   }, [])
@@ -116,11 +130,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       profile,
+      isAnonymous: Boolean(session?.user?.is_anonymous),
       signIn,
       signUp,
+      ensureSession,
       signOut,
     }),
-    [ready, session, profile, signIn, signUp, signOut],
+    [ready, session, profile, signIn, signUp, ensureSession, signOut],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
