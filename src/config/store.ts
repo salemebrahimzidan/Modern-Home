@@ -5,6 +5,8 @@ const L = (ar: string, en: string): LocalizedText => ({ ar, en })
 export const storeConfig = {
   name: 'Modern Home',
   nameEn: 'Modern Home Kitchen',
+  siteUrl: 'https://modernhome1311.com',
+  adminUrl: 'https://admin.modernhome1311.com',
   tagline: L(
     'كل احتياجات مطبخك في مكان واحد',
     'Everything your kitchen needs in one place',
@@ -15,7 +17,7 @@ export const storeConfig = {
   ),
   whatsapp: '+201043327085',
   phone: '01043327085',
-  email: 'hello@modern-home.example',
+  email: 'modernhome1311@gmail.com',
   address: L('شارع المثال، القاهرة، مصر', 'Example Street, Cairo, Egypt'),
   openingHours: L(
     'السبت – الخميس: 10 ص – 10 م',

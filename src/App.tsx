@@ -22,6 +22,7 @@ const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
 const Account = lazy(() => import('./pages/Account'))
 const Orders = lazy(() => import('./pages/Orders'))
+const GuestOrders = lazy(() => import('./pages/GuestOrders'))
 const OrderDetails = lazy(() => import('./pages/OrderDetails'))
 
 function AppRoutes() {
@@ -38,6 +39,7 @@ function AppRoutes() {
           <Route path="/offers" element={<Offers />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/order/:id" element={<OrderDetails />} />
+          <Route path="/my-orders" element={<GuestOrders />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/login" element={<Login />} />
