@@ -200,22 +200,23 @@ export default function OrderDetails() {
   const itemsTotal = order.items.reduce((sum, item) => sum + item.lineTotal, 0)
   const backTo = isVisitor ? '/my-orders' : '/account/orders'
   const backLabel = isVisitor ? t('account.guestOrders') : t('account.orders')
+  const orderReference = order.reference
 
   async function copyReference() {
     try {
-      await navigator.clipboard.writeText(order.reference)
+      await navigator.clipboard.writeText(orderReference)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 2000)
     } catch {
-      setNotice(order.reference)
+      setNotice(orderReference)
     }
   }
 
   function askAboutOrder() {
     const message =
       locale === 'ar'
-        ? `مرحباً مودرن هوم\nأريد الاستفسار عن الطلب رقم: ${order.reference}`
-        : `Hello Modern Home\nI would like to ask about order number: ${order.reference}`
+        ? `مرحباً مودرن هوم\nأريد الاستفسار عن الطلب رقم: ${orderReference}`
+        : `Hello Modern Home\nI would like to ask about order number: ${orderReference}`
     openWhatsApp(message)
   }
 
