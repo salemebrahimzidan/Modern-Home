@@ -243,7 +243,10 @@
     "nameRequired": "الاسم مطلوب",
     "phoneRequired": "رقم الهاتف مطلوب",
     "phoneInvalid": "يرجى إدخال رقم هاتف مصري صحيح",
-    "addressRequired": "العنوان مطلوب"
+    "addressRequired": "العنوان مطلوب",
+    "governorateRequired": "اختر المحافظة",
+    "cityRequired": "أدخل المدينة",
+    "streetRequired": "أدخل اسم الشارع"
   },
   "whatsapp": {
     "orderGreeting": "مرحباً، أريد عمل طلب جديد.",
@@ -271,6 +274,18 @@
   "checkout": {
     "governorate": "المحافظة",
     "city": "المدينة",
+    "area": "المنطقة / الحي",
+    "areaPlaceholder": "مثال: مدينة نصر، الدقي...",
+    "street": "الشارع",
+    "streetPlaceholder": "اسم الشارع ورقم العقار إن وجد",
+    "building": "العمارة",
+    "buildingPlaceholder": "رقم",
+    "floor": "الدور",
+    "floorPlaceholder": "دور",
+    "apartment": "الشقة",
+    "apartmentPlaceholder": "شقة",
+    "landmark": "علامة مميزة (اختياري)",
+    "landmarkPlaceholder": "بجانب مكان معروف...",
     "method": "طريقة الدفع",
     "cod": "الدفع عند الاستلام",
     "vodafone": "فودافون كاش",
@@ -281,10 +296,14 @@
     "place": "تأكيد الطلب",
     "placing": "جارٍ تأكيد الطلب...",
     "signInRequired": "سجّل الدخول لإتمام الطلب. التصفح وإضافة المنتجات متاحان بدون حساب.",
+    "guestOk": "لا حاجة لحساب — أدخل الاسم والهاتف والعنوان لإتمام الطلب.",
+    "guestUnavailable": "طلب الزائر غير مفعّل على السيرفر بعد. شغّل ترحيل guest checkout في Supabase، أو سجّل الدخول لإتمام الطلب.",
     "failed": "تعذر إتمام الطلب"
   },
   "account": {
     "title": "حسابي",
+    "guest": "زائر",
+    "saveAccount": "أنشئ حساباً لحفظ طلباتك",
     "orders": "طلباتي",
     "empty": "لا توجد طلبات بعد",
     "tracking": "تتبع الطلب",

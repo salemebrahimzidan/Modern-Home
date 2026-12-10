@@ -1,14 +1,22 @@
 import { Banknote, Check, ChevronDown, ClipboardList, Home, MapPin, Phone, Smartphone, StickyNote, Trash2, User } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import CartItem from '../components/cart/CartItem'
 import CartSummary from '../components/cart/CartSummary'
-import Button from '../components/common/Button'
 import EmptyState from '../components/common/EmptyState'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../hooks/useCart'
 import { useLocale } from '../hooks/useLocale'
-import { createAddress, placeOrder, submitVodafoneProof, type StorePaymentMethod } from '../services/orders'
+import {
+  createAddress,
+  placeGuestOrder,
+  placeOrder,
+  rememberCheckoutContact,
+  submitGuestVodafoneProof,
+  submitVodafoneProof,
+  type StorePaymentMethod,
+} from '../services/orders'
+import { rememberGuestOrder } from '../utils/guestOrders'
 import { isValidEgyptianPhone } from '../utils/validation'
 
 interface CheckoutForm {
@@ -16,7 +24,12 @@ interface CheckoutForm {
   phone: string
   governorate: string
   city: string
+  area: string
   street: string
+  building: string
+  floor: string
+  apartment: string
+  landmark: string
   notes: string
   method: StorePaymentMethod
   senderPhone: string
@@ -58,7 +71,12 @@ const emptyForm: CheckoutForm = {
   phone: '',
   governorate: '',
   city: '',
+  area: '',
   street: '',
+  building: '',
+  floor: '',
+  apartment: '',
+  landmark: '',
   notes: '',
   method: 'cod',
   senderPhone: '',
@@ -66,7 +84,7 @@ const emptyForm: CheckoutForm = {
 }
 
 export default function Cart() {
-  const { items, clearCart } = useCart()
+  const { items, clearCart, prepareCheckout } = useCart()
   const { t } = useLocale()
   const { session, profile } = useAuth()
   const navigate = useNavigate()
@@ -93,14 +111,13 @@ export default function Cart() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (!session) return
     const next: Partial<Record<keyof CheckoutForm, string>> = {}
     if (!form.recipientName.trim()) next.recipientName = t('validation.nameRequired')
     if (!form.phone.trim()) next.phone = t('validation.phoneRequired')
     else if (!isValidEgyptianPhone(form.phone)) next.phone = t('validation.phoneInvalid')
-    if (!form.governorate.trim() || !form.city.trim() || !form.street.trim()) {
-      next.street = t('validation.addressRequired')
-    }
+    if (!form.governorate.trim()) next.governorate = t('validation.governorateRequired')
+    if (!form.city.trim()) next.city = t('validation.cityRequired')
+    if (!form.street.trim()) next.street = t('validation.streetRequired')
     if (form.method === 'vodafone_cash') {
       if (!isValidEgyptianPhone(form.senderPhone)) next.senderPhone = t('validation.phoneInvalid')
       if (form.transferReference.trim().length < 4) {
@@ -113,20 +130,50 @@ export default function Cart() {
     setSubmitting(true)
     setMessage('')
     try {
-      const addressId = await createAddress(session.user.id, form)
-      const orderId = await placeOrder({
-        addressId,
+      if (session) {
+        const userId = session.user.id
+        await prepareCheckout(userId)
+        await rememberCheckoutContact(userId, form).catch(() => undefined)
+        const addressId = await createAddress(userId, form)
+        const orderId = await placeOrder({
+          addressId,
+          method: form.method,
+          idempotencyKey: idempotencyKey.current,
+          note: form.notes,
+        })
+        if (form.method === 'vodafone_cash') {
+          await submitVodafoneProof(orderId, form.senderPhone, form.transferReference)
+        }
+        clearCart()
+        navigate(`/account/orders/${orderId}`)
+        return
+      }
+
+      const guest = await placeGuestOrder({
+        delivery: form,
+        lines: items.map((item) => ({
+          variantId: item.variantId,
+          quantity: item.quantity,
+        })),
         method: form.method,
         idempotencyKey: idempotencyKey.current,
         note: form.notes,
       })
       if (form.method === 'vodafone_cash') {
-        await submitVodafoneProof(orderId, form.senderPhone, form.transferReference)
+        await submitGuestVodafoneProof(
+          guest.orderId,
+          guest.accessToken,
+          form.senderPhone,
+          form.transferReference,
+        )
       }
+      rememberGuestOrder(guest)
       clearCart()
-      navigate(`/account/orders/${orderId}`)
+      navigate(`/order/${guest.orderId}`)
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : t('checkout.failed'))
+      const raw = cause instanceof Error ? cause.message : ''
+      const missingGuestRpc = /checkout_guest_order|schema cache|does not exist/i.test(raw)
+      setMessage(missingGuestRpc ? t('checkout.guestUnavailable') : raw || t('checkout.failed'))
     } finally {
       setSubmitting(false)
     }
@@ -164,12 +211,12 @@ export default function Cart() {
               </tbody>
             </table>
           </div>
-          {session ? (
-            <form className="space-y-4" onSubmit={(event) => void submit(event)}>
+          <form className="space-y-4" onSubmit={(event) => void submit(event)}>
               <section className="rounded-2xl border border-[#e7ebf0] bg-white shadow-sm">
                 <div className="grid items-start lg:grid-cols-3">
               <div className="lg:border-e lg:border-[#eef2f6]">
-              <Panel title={t('account.address')} icon={<MapPin size={18} />} tone="green" plain>
+              <Panel title={t('account.address')} icon={<MapPin size={18} />} tone="green" plain className="@container">
+                <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-3">
                 <SelectField
                   label={t('checkout.governorate')}
                   icon={<MapPin className="h-4 w-4" />}
@@ -177,6 +224,7 @@ export default function Cart() {
                   onChange={set('governorate')}
                   placeholder={t('cart.chooseGovernorate')}
                   options={GOVERNORATES}
+                  error={errors.governorate}
                 />
                 <Field
                   label={t('checkout.city')}
@@ -184,15 +232,54 @@ export default function Cart() {
                   value={form.city}
                   onChange={set('city')}
                   placeholder={t('cart.chooseCity')}
+                  error={errors.city}
                 />
                 <Field
-                  label={t('cart.detailedAddress')}
+                  label={t('checkout.area')}
+                  icon={<MapPin className="h-4 w-4" />}
+                  value={form.area}
+                  onChange={set('area')}
+                  placeholder={t('checkout.areaPlaceholder')}
+                />
+                <Field
+                  label={t('checkout.street')}
                   icon={<Home className="h-4 w-4" />}
                   value={form.street}
                   onChange={set('street')}
                   error={errors.street}
-                  placeholder={t('cart.addressPlaceholder')}
+                  placeholder={t('checkout.streetPlaceholder')}
                 />
+                <Field
+                  label={t('checkout.building')}
+                  icon={<Home className="h-4 w-4" />}
+                  value={form.building}
+                  onChange={set('building')}
+                  placeholder={t('checkout.buildingPlaceholder')}
+                />
+                <Field
+                  label={t('checkout.floor')}
+                  icon={<Home className="h-4 w-4" />}
+                  value={form.floor}
+                  onChange={set('floor')}
+                  placeholder={t('checkout.floorPlaceholder')}
+                />
+                <Field
+                  label={t('checkout.apartment')}
+                  icon={<Home className="h-4 w-4" />}
+                  value={form.apartment}
+                  onChange={set('apartment')}
+                  placeholder={t('checkout.apartmentPlaceholder')}
+                />
+                <div className="@3xl:col-span-2">
+                <Field
+                  label={t('checkout.landmark')}
+                  icon={<MapPin className="h-4 w-4" />}
+                  value={form.landmark}
+                  onChange={set('landmark')}
+                  placeholder={t('checkout.landmarkPlaceholder')}
+                />
+                </div>
+                <div className="@3xl:col-span-3">
                 <AreaField
                   label={t('cart.notes')}
                   icon={<StickyNote className="h-4 w-4" />}
@@ -200,6 +287,8 @@ export default function Cart() {
                   onChange={set('notes')}
                   placeholder={t('cart.notesPlaceholder')}
                 />
+                </div>
+                </div>
               </Panel>
               </div>
 
@@ -261,6 +350,8 @@ export default function Cart() {
                 </div>
               </section>
 
+              <p className="text-sm leading-6 text-[#667085]">{t('checkout.guestOk')}</p>
+
               <Panel title={t('cart.orderNotes')} icon={<StickyNote size={18} />} tone="green">
                 <AreaField
                   label={t('cart.orderNotes')}
@@ -292,17 +383,6 @@ export default function Cart() {
                 </button>
               </div>
             </form>
-          ) : (
-            <div className="grid items-start gap-4 lg:grid-cols-3">
-              <CartSummary />
-              <div className="space-y-3 rounded-2xl border border-[#e7ebf0] bg-white p-5 shadow-sm lg:col-span-2">
-                <p className="text-sm leading-6 text-[#667085]">{t('checkout.signInRequired')}</p>
-                <Link to="/login" state={{ from: '/cart' }}>
-                  <Button fullWidth>{t('auth.login')}</Button>
-                </Link>
-              </div>
-            </div>
-          )}
         </div>
       )}
       </div>
@@ -419,6 +499,7 @@ function SelectField({
   onChange,
   placeholder,
   options,
+  error,
 }: {
   label: string
   icon: ReactNode
@@ -426,6 +507,7 @@ function SelectField({
   onChange: (value: string) => void
   placeholder: string
   options: string[]
+  error?: string
 }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -456,11 +538,15 @@ function SelectField({
       <span>{label}</span>
       <button
         type="button"
-        className="mt-1 flex w-full items-center gap-2 rounded-xl border border-[#e7ebf0] bg-white px-3 py-2.5 text-start text-sm outline-none focus:border-[#178a45] focus:ring-2 focus:ring-[#178a45]/15"
+        className={[
+          'mt-1 flex w-full items-center gap-2 rounded-xl border bg-white px-3 py-2.5 text-start text-sm outline-none focus:border-[#178a45] focus:ring-2 focus:ring-[#178a45]/15',
+          error ? 'border-danger' : 'border-[#e7ebf0]',
+        ].join(' ')}
         aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={menuId}
+        aria-invalid={Boolean(error)}
         onClick={() =>
           setOpen((current) => {
             if (current) return false
@@ -475,6 +561,7 @@ function SelectField({
         </span>
         <ChevronDown size={16} className={`shrink-0 text-[#98a2b3] transition ${open ? 'rotate-180' : ''}`} />
       </button>
+      {error ? <span className="mt-1 block text-xs text-danger">{error}</span> : null}
       {open ? (
         <div id={menuId} role="listbox" aria-label={label} className="absolute z-30 mt-1 w-full overflow-hidden rounded-xl border border-[#e7ebf0] bg-white shadow-lg">
           <input

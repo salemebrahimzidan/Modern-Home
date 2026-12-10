@@ -1,11 +1,17 @@
+import { useMemo } from 'react'
 import CategoryCard from '../components/categories/CategoryCard'
 import { useCatalog } from '../context/CatalogContext'
 import { useLocale } from '../hooks/useLocale'
 import { usePageSeo } from '../hooks/usePageSeo'
+import { categoriesWithProducts } from '../services/catalog'
 
 export default function CategoriesPage() {
   const { t } = useLocale()
-  const { categories } = useCatalog()
+  const { categories, products } = useCatalog()
+  const visibleCategories = useMemo(
+    () => categoriesWithProducts(categories, products),
+    [categories, products],
+  )
   usePageSeo(t('categoriesPage.seoTitle'), t('categoriesPage.seoDescription'))
 
   return (
@@ -17,7 +23,7 @@ export default function CategoriesPage() {
       </header>
 
       <div className="category-grid">
-        {categories.map((category) => (
+        {visibleCategories.map((category) => (
           <CategoryCard key={category.id} category={category} />
         ))}
       </div>

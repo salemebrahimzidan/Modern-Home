@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useLocale } from '../../hooks/useLocale'
 
 export default function AccountDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { profile, user, signOut } = useAuth()
+  const { profile, user, isAnonymous, signOut } = useAuth()
   const { t } = useLocale()
   const closeRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
@@ -28,7 +28,7 @@ export default function AccountDrawer({ open, onClose }: { open: boolean; onClos
 
   if (!open) return null
 
-  const name = profile?.fullName || user?.email || ''
+  const name = profile?.fullName || (isAnonymous ? t('account.guest') : user?.email || '')
 
   return (
     <div className="account-drawer-root">
@@ -42,13 +42,15 @@ export default function AccountDrawer({ open, onClose }: { open: boolean; onClos
         </div>
         <p className="account-drawer-name">{name}</p>
         <dl className="account-drawer-details">
-          <div>
-            <Mail size={16} aria-hidden />
+          {!isAnonymous ? (
             <div>
-              <dt>{t('auth.email')}</dt>
-              <dd dir="ltr">{user?.email || '—'}</dd>
+              <Mail size={16} aria-hidden />
+              <div>
+                <dt>{t('auth.email')}</dt>
+                <dd dir="ltr">{user?.email || '—'}</dd>
+              </div>
             </div>
-          </div>
+          ) : null}
           <div>
             <Phone size={16} aria-hidden />
             <div>
@@ -61,6 +63,11 @@ export default function AccountDrawer({ open, onClose }: { open: boolean; onClos
           <Package size={16} aria-hidden />
           {t('account.orders')}
         </Link>
+        {isAnonymous ? (
+          <Link to="/register" className="account-drawer-orders" onClick={onClose}>
+            {t('account.saveAccount')}
+          </Link>
+        ) : null}
         <button
           type="button"
           className="account-drawer-logout"

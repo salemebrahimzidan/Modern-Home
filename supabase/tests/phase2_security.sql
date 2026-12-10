@@ -780,10 +780,16 @@ SELECT test.assert(
   'admin verification is the only path to paid'
 );
 SELECT test.assert((SELECT count(*) = 1 FROM public.payment_audit), 'payment review is audited');
-SELECT test.expect_error(
-  format('SELECT public.admin_review_payment(%L, ''rejected'', '''', '''')', :'order_v'),
-  'INVALID_PAYMENT_TRANSITION'
+SELECT public.admin_review_payment(:'order_v'::uuid, 'rejected', '', '');
+SELECT test.assert(
+  (
+    SELECT status = 'awaiting_verification'
+    FROM public.payments
+    WHERE order_id = :'order_v'::uuid
+  ),
+  'admin can mark a verified payment unpaid'
 );
+SELECT public.admin_review_payment(:'order_v'::uuid, 'paid', 'Payment matched', 'marked paid again');
 SELECT test.expect_error(
   format(
     'SELECT public.admin_update_order_status(%L, ''delivered'', '''', ''skip'')',
