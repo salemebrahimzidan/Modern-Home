@@ -10,7 +10,7 @@ import type { Locale } from '../i18n/types'
 import type { TranslationKey } from '../i18n/translations'
 import { fetchGuestOrder, type StoreOrder } from '../services/orders'
 import { formatCurrency } from '../utils/currency'
-import { listGuestOrders, type GuestOrderAccess } from '../utils/guestOrders'
+import { keepGuestOrders, listGuestOrders, type GuestOrderAccess } from '../utils/guestOrders'
 
 function formatWhen(iso: string, locale: Locale) {
   return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', {
@@ -33,7 +33,7 @@ function statusTone(status: string) {
 
 interface GuestOrderRow {
   access: GuestOrderAccess
-  order: StoreOrder | null
+  order: StoreOrder
 }
 
 export default function GuestOrders() {
@@ -53,13 +53,16 @@ export default function GuestOrders() {
       saved.map(async (access) => {
         try {
           const order = await fetchGuestOrder(access.orderId, access.accessToken)
-          return { access, order }
+          return order ? { access, order } : null
         } catch {
-          return { access, order: null }
+          return null
         }
       }),
-    ).then((next) => {
-      if (active) setRows(next)
+    ).then((results) => {
+      if (!active) return
+      const next = results.filter((row): row is GuestOrderRow => row !== null)
+      keepGuestOrders(next.map((row) => row.access.orderId))
+      setRows(next)
     })
 
     return () => {
@@ -108,11 +111,10 @@ function GuestOrderCard({
   locale: Locale
   t: (key: TranslationKey, vars?: Record<string, string | number>) => string
 }) {
-  const order = row.order
-  const reference = order?.reference ?? row.access.reference
-  const first = order?.items[0]
+  const { order } = row
+  const first = order.items[0]
   const firstName = first ? (locale === 'ar' ? first.nameAr : first.nameEn) : ''
-  const extra = order ? Math.max(order.items.length - 1, 0) : 0
+  const extra = Math.max(order.items.length - 1, 0)
 
   return (
     <li>
@@ -123,29 +125,19 @@ function GuestOrderCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <p className="font-display text-base text-ink" dir="ltr">
-              {reference}
+              {order.reference}
             </p>
-            {order ? (
-              <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusTone(order.status)}`}>
-                {t(`orderStatus.${order.status}` as TranslationKey)}
-              </span>
-            ) : null}
+            <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${statusTone(order.status)}`}>
+              {t(`orderStatus.${order.status}` as TranslationKey)}
+            </span>
           </div>
           <p className="mt-1 truncate text-xs text-muted">
-            {order ? (
-              <>
-                <time dateTime={order.createdAt}>{formatWhen(order.createdAt, locale)}</time>
-                {firstName ? ` · ${firstName}` : ''}
-                {extra > 0 ? ` +${formatCount(extra, locale)}` : ''}
-              </>
-            ) : (
-              t('account.guestOrderSaved')
-            )}
+            <time dateTime={order.createdAt}>{formatWhen(order.createdAt, locale)}</time>
+            {firstName ? ` · ${formatCount(first.quantity, locale)} × ${firstName}` : ''}
+            {extra > 0 ? ` +${formatCount(extra, locale)}` : ''}
           </p>
         </div>
-        {order ? (
-          <span className="shrink-0 text-sm font-medium text-ink">{formatCurrency(order.total, locale)}</span>
-        ) : null}
+        <span className="shrink-0 text-sm font-medium text-ink">{formatCurrency(order.total, locale)}</span>
         <span className="shrink-0 text-muted transition-colors group-hover:text-accent">
           <DirectionalArrow size={16} />
         </span>

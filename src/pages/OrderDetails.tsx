@@ -32,7 +32,7 @@ import {
   type StoreOrder,
 } from '../services/orders'
 import { formatCurrency } from '../utils/currency'
-import { getGuestOrderAccess } from '../utils/guestOrders'
+import { forgetGuestOrder, getGuestOrderAccess } from '../utils/guestOrders'
 import { isValidEgyptianPhone } from '../utils/validation'
 import { openWhatsApp } from '../utils/whatsapp'
 
@@ -112,8 +112,13 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 async function loadOrder(orderId: string): Promise<{ order: StoreOrder | null; guest: boolean }> {
   const guestAccess = getGuestOrderAccess(orderId)
   if (guestAccess) {
-    const order = await fetchGuestOrder(orderId, guestAccess.accessToken)
-    if (order) return { order, guest: true }
+    try {
+      const order = await fetchGuestOrder(orderId, guestAccess.accessToken)
+      if (order) return { order, guest: true }
+    } catch {
+      /* deleted or invalid token — drop from browser cache */
+    }
+    forgetGuestOrder(orderId)
   }
   const order = await fetchOrder(orderId)
   return { order, guest: false }
