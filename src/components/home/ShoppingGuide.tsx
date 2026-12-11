@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom'
+import WhatsAppIcon from '../common/WhatsAppIcon'
 import { useLocale } from '../../hooks/useLocale'
 import { openWhatsAppChat } from '../../utils/whatsapp'
-export default function ShoppingGuide({ faqOnly = false }: { faqOnly?: boolean }) {
+export default function ShoppingGuide() {
   const { locale } = useLocale()
   const ar = locale === 'ar'
   const questions = ar
@@ -50,60 +50,28 @@ export default function ShoppingGuide({ faqOnly = false }: { faqOnly?: boolean }
         ],
       ]
   return (
-    <>
-      {!faqOnly && (
-        <>
-        <section className="editorial-story">
-          <img
-            src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1400&q=85"
-            alt={
-              ar ? 'أوانٍ خزفية — صورة توضيحية' : 'Ceramic tableware — illustrative photo'
-            }
-            loading="lazy"
-          />
-          <div>
-            <p className="eyebrow">{ar ? 'أكثر من أدوات مطبخ' : 'More than kitchenware'}</p>
-            <h2>
-              {ar
-                ? 'المطبخ قلب البيت. والتفاصيل هي الروح.'
-                : 'The kitchen is the heart of the home. The details are its soul.'}
-            </h2>
-            <p>
-              {ar
-                ? 'من أواني الطهي والتحضير، لأناقة التقديم والتنظيم. اكتشف تشكيلة تناسب مطبخك وطريقتك في الحياة.'
-                : 'From preparing and cooking to serving and organizing, explore a collection shaped for the way you live.'}
-            </p>
-            <Link to="/products" className="editorial-text-link">
-              {ar ? 'اختار تفاصيل مطبخك ←' : 'Explore the collection →'}
-            </Link>
-          </div>
-        </section>
-        </>
-      )}
-      <section className="guide-section shopping-faq" id="shopping-help">
-        <div>
-          <p className="eyebrow">{ar ? 'قبل ما تطلب' : 'Before you order'}</p>
-          <h2>
-            {ar ? 'إجابات تخلّي الاختيار أسهل.' : 'A little clarity. A better choice.'}
-          </h2>
-          <p>
-            {ar
-              ? 'تفاصيل واضحة، من أول تصفح لحد تأكيد الطلب.'
-              : 'Clear details, from browsing to confirming your order.'}
-          </p>
-          <button className="editorial-text-link" onClick={() => openWhatsAppChat()}>
-            {ar ? 'عندك سؤال تاني؟ تواصل معنا ↗' : 'Have another question? Contact us ↗'}
-          </button>
-        </div>
-        <div>
-          {questions.map(([q, a]) => (
-            <details key={q}>
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-    </>
+    <section className="guide-section shopping-faq" id="shopping-help">
+      <div className="shopping-faq-intro">
+        <p className="eyebrow">{ar ? 'قبل ما تطلب' : 'Before you order'}</p>
+        <h2>{ar ? 'إجابات تخلّي الاختيار أسهل.' : 'A little clarity. A better choice.'}</h2>
+        <p>
+          {ar
+            ? 'تفاصيل واضحة، من أول تصفح لحد تأكيد الطلب.'
+            : 'Clear details, from browsing to confirming your order.'}
+        </p>
+        <button type="button" className="shopping-faq-cta" onClick={() => openWhatsAppChat()}>
+          <WhatsAppIcon size={18} />
+          <span>{ar ? 'عندك سؤال؟ تواصل معنا' : 'Have a question? Contact us'}</span>
+        </button>
+      </div>
+      <div className="shopping-faq-list">
+        {questions.map(([q, a]) => (
+          <details key={q}>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   )
 }

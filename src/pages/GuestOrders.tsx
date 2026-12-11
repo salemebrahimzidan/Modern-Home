@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Package } from 'lucide-react'
 import DirectionalArrow from '../components/common/DirectionalArrow'
-import EmptyState from '../components/common/EmptyState'
+import Button from '../components/common/Button'
 import Loading from '../components/common/Loading'
 import { useLocale } from '../hooks/useLocale'
 import { usePageSeo } from '../hooks/usePageSeo'
@@ -74,23 +74,30 @@ export default function GuestOrders() {
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
-      <div className="border-b border-mist pb-6">
+      <div className="border-b border-slate-200 pb-6">
         <h1 className="font-display text-3xl text-ink sm:text-4xl">{t('account.guestOrders')}</h1>
-        <p className="mt-2 text-sm text-muted">
-          {rows.length === 0
-            ? t('account.guestOrdersEmpty')
-            : t('account.orderCount', { count: formatCount(rows.length, locale) })}
-        </p>
-        <p className="mt-2 text-sm leading-6 text-muted">{t('account.guestOrdersHint')}</p>
+        {rows.length > 0 ? (
+          <p className="mt-2 font-['Cairo',var(--font-sans)] text-sm text-slate-500">
+            {t('account.orderCount', { count: formatCount(rows.length, locale) })}
+          </p>
+        ) : null}
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState
-          title={t('account.guestOrdersEmpty')}
-          actionLabel={t('common.viewAllProducts')}
-          actionTo="/products"
-          icon={<Package size={28} aria-hidden />}
-        />
+        <div className="mt-8 rounded-3xl border border-slate-200 bg-white px-6 py-12 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fff1f2] text-[#e11d48]">
+            <Package size={26} aria-hidden />
+          </div>
+          <h2 className="mt-5 font-['Cairo',var(--font-sans)] text-xl font-semibold text-slate-900">
+            {t('account.guestOrdersEmpty')}
+          </h2>
+          <p className="mx-auto mt-2 max-w-md font-['Cairo',var(--font-sans)] text-sm leading-7 text-slate-500">
+            {t('account.guestOrdersHint')}
+          </p>
+          <Link to="/products" className="mt-6 inline-flex">
+            <Button>{t('common.viewAllProducts')}</Button>
+          </Link>
+        </div>
       ) : (
         <ul className="mt-6 divide-y divide-mist border border-mist bg-surface">
           {rows.map((row) => (

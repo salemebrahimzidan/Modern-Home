@@ -6,8 +6,8 @@ import { useAuth } from '../../context/AuthContext'
 import { useLocale } from '../../hooks/useLocale'
 import { useCart } from '../../hooks/useCart'
 import { openWhatsAppChat } from '../../utils/whatsapp'
-import LanguageToggle from '../common/LanguageToggle'
 import WhatsAppIcon from '../common/WhatsAppIcon'
+import StoreWordmark from '../common/StoreWordmark'
 import AccountDrawer from './AccountDrawer'
 import MobileMenu from './MobileMenu'
 
@@ -53,38 +53,29 @@ export default function Navbar() {
   }
 
   return (
-    <header className="border-b border-mist bg-paper">
-      <div className="mx-auto flex max-w-[1232px] min-w-0 items-center justify-between gap-2 px-4 py-3 sm:px-6">
+    <header className="store-header">
+      <div className="store-header-bar">
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
-            className="header-icon inline-flex xl:hidden"
+            className="header-icon inline-flex lg:hidden"
             aria-label={menuOpen ? t('common.closeMenu') : t('common.openMenu')}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
           >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
-          <Link to="/" className="min-w-0">
-            <span className="store-wordmark">
-              {storeConfig.name}
-              <small>KITCHEN &amp; LIVING</small>
-            </span>
+          <Link to="/" className="min-w-0" aria-label={storeConfig.name}>
+            <StoreWordmark />
           </Link>
         </div>
 
-        <nav
-          className="hidden items-center gap-5 text-sm xl:flex"
-          aria-label={t('nav.mainAria')}
-        >
+        <nav className="store-nav" aria-label={t('nav.mainAria')}>
           {navLinks.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               end={link.to === '/' || link.to === '/account/orders' || link.to === '/my-orders'}
-              className={({ isActive }) =>
-                isActive ? 'font-semibold text-accent' : 'text-muted hover:text-ink'
-              }
             >
               {link.label}
             </NavLink>
@@ -92,7 +83,6 @@ export default function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-          <LanguageToggle />
           <button
             type="button"
             className="header-icon inline-flex"
@@ -104,7 +94,7 @@ export default function Navbar() {
           </button>
           <button
             type="button"
-            className="header-icon hidden text-[#128C7E] sm:inline-flex"
+            className="header-icon header-icon-whatsapp hidden sm:inline-flex"
             aria-label={t('common.whatsapp')}
             onClick={() => openWhatsAppChat()}
           >
@@ -136,7 +126,7 @@ export default function Navbar() {
           >
             <ShoppingBag size={20} />
             {count > 0 && (
-              <span className="absolute -top-0.5 -start-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-semibold text-white">
+              <span className="absolute -top-0.5 -start-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#e11d48] px-1 text-[11px] font-semibold text-white">
                 {count}
               </span>
             )}
@@ -161,7 +151,7 @@ export default function Navbar() {
             />
             <button
               type="submit"
-              className="shrink-0 rounded-xl bg-accent px-3 py-2.5 text-sm font-medium text-white hover:bg-accent-dark sm:px-4"
+              className="shrink-0 rounded-full bg-[#e11d48] px-4 py-2.5 font-['Cairo'] text-sm font-semibold text-white shadow-[0_8px_18px_rgba(225,29,72,0.28)] hover:bg-[#be123c] sm:px-5"
             >
               {t('common.search')}
             </button>

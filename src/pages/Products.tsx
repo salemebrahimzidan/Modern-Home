@@ -74,16 +74,15 @@ export default function ProductsPage() {
 
   return (
     <section className="catalog-section catalog-page">
-      <header className="catalog-intro">
-        <p className="eyebrow">{t('products.eyebrow')}</p>
-        <h1>{categoryName ?? t('products.allTitle')}</h1>
-        <p>
-          {selectedCategory?.description
-            ? localized(selectedCategory.description, locale)
-            : t('products.allDescription')}
-        </p>
-      </header>
       <CatalogBrowser
+        eyebrow={t('products.eyebrow')}
+        title={categoryName ?? t('products.allTitle')}
+        titleLevel="h1"
+        description={
+          selectedCategory?.description
+            ? localized(selectedCategory.description, locale)
+            : t('products.allDescription')
+        }
         sourceProducts={products}
         visibleProducts={visible}
         loading={!ready}

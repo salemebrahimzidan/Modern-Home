@@ -134,7 +134,8 @@
     "removeAria": "Remove {name}",
     "color": "Color",
     "size": "Size",
-    "photoNote": "Illustrative photography. Ask for actual product photos and confirm specifications before purchase."
+    "readMore": "Read more",
+    "readLess": "Read less"
   },
   "categoriesPage": {
     "seoTitle": "Categories",
@@ -314,8 +315,8 @@
     "guestSeoTitle": "Order confirmed {reference}",
     "guestOrders": "My orders",
     "guestOrdersSeoTitle": "My orders",
-    "guestOrdersEmpty": "No orders saved on this device",
-    "guestOrdersHint": "Guest orders are saved on this browser only. Use the order number when you contact us.",
+    "guestOrdersEmpty": "No orders in this browser yet",
+    "guestOrdersHint": "After you place an order, it shows up here so you can follow it. Guest orders stay in this browser only — if you ordered on another device, mention the order number when you contact us.",
     "viewMyOrders": "View my orders",
     "orders": "My orders",
     "empty": "No orders yet",

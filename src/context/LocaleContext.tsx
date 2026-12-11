@@ -10,12 +10,11 @@ import {
 import { translate, type TranslateVars } from '../i18n/translate'
 import type { TranslationKey } from '../i18n/translations'
 import {
-  isLocale,
   localeMeta,
   LOCALE_STORAGE_KEY,
   type Locale,
 } from '../i18n/types'
-import { getStorageItem, setStorageItem } from '../utils/storage'
+import { setStorageItem } from '../utils/storage'
 
 export interface LocaleContextValue {
   locale: Locale
@@ -28,8 +27,7 @@ export interface LocaleContextValue {
 const LocaleContext = createContext<LocaleContextValue | null>(null)
 
 function readStoredLocale(): Locale {
-  const stored = getStorageItem<unknown>(LOCALE_STORAGE_KEY, 'ar')
-  return isLocale(stored) ? stored : 'ar'
+  return 'ar'
 }
 
 function applyDocumentLocale(locale: Locale): void {
@@ -49,12 +47,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     setStorageItem(LOCALE_STORAGE_KEY, locale)
   }, [locale])
 
-  const setLocale = useCallback((next: Locale) => {
-    setLocaleState(next)
+  const setLocale = useCallback((_next: Locale) => {
+    setLocaleState('ar')
   }, [])
 
   const toggleLocale = useCallback(() => {
-    setLocaleState((current) => (current === 'ar' ? 'en' : 'ar'))
+    setLocaleState('ar')
   }, [])
 
   const t = useCallback(

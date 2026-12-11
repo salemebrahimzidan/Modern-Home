@@ -1,4 +1,4 @@
-import { Minus, Plus, ShoppingCart } from 'lucide-react'
+import { ChevronDown, ChevronUp, Minus, Plus, ShoppingCart } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import EmptyState from '../components/common/EmptyState'
@@ -88,7 +88,6 @@ export default function ProductDetails() {
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
           <ProductGallery key={color} images={imagesForColor(product.gallery, color)} alt={productName!} />
-          <p className="mt-3 text-xs text-muted">{t('product.photoNote')}</p>
         </div>
 
         <div>
@@ -107,7 +106,7 @@ export default function ProductDetails() {
             ) : null}
           </div>
 
-          <p className="mt-5 leading-8 text-muted">{productDescription}</p>
+          <ProductDescription key={product.id} text={productDescription ?? ''} />
 
           {colors.length > 0 ? (
             <div className="mt-6">
@@ -122,38 +121,10 @@ export default function ProductDetails() {
                       setSelection({ productId: product.id, color: option, size: next?.size ?? '' })
                       setQuantity(1)
                     }}
-                    className={[
-                      'rounded-full border px-3 py-1.5 text-sm',
-                      option === color ? 'border-accent bg-accent-soft text-accent' : 'border-mist',
-                    ].join(' ')}
+                    aria-pressed={option === color}
+                    className={optionButtonClass(option === color)}
                   >
                     {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {sizes.length > 0 ? (
-            <div className="mt-4">
-              <p className="text-sm font-medium text-ink">{t('product.size')}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {sizes.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => {
-                      setSelection({ productId: product.id, color, size: option.size })
-                      setQuantity(1)
-                    }}
-                    className={[
-                      'rounded-xl border px-3 py-1.5 text-sm',
-                      option.size === (variant?.size ?? size)
-                        ? 'border-accent bg-accent-soft text-accent'
-                        : 'border-mist',
-                    ].join(' ')}
-                  >
-                    {option.size}
                   </button>
                 ))}
               </div>
@@ -164,8 +135,31 @@ export default function ProductDetails() {
             {inStock ? t('product.inStock', { count: stock }) : t('product.outOfStock')}
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <div className="inline-flex items-center rounded-xl border border-mist">
+          <div className="purchase-actions mt-4 flex flex-nowrap items-center gap-2 sm:gap-3">
+            {sizes.length > 0 ? (
+              <div
+                className="flex max-w-[42%] min-w-0 shrink-0 gap-2 overflow-x-auto"
+                role="group"
+                aria-label={t('product.size')}
+              >
+                {sizes.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => {
+                      setSelection({ productId: product.id, color, size: option.size })
+                      setQuantity(1)
+                    }}
+                    aria-pressed={option.size === (variant?.size ?? size)}
+                    className={`${optionButtonClass(option.size === (variant?.size ?? size))} shrink-0 whitespace-nowrap`}
+                  >
+                    {option.size}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="inline-flex shrink-0 items-center rounded-xl border border-mist">
               <button
                 type="button"
                 className="p-3 hover:bg-mist"
@@ -174,7 +168,7 @@ export default function ProductDetails() {
               >
                 <Minus size={16} />
               </button>
-              <span className="min-w-10 text-center">{quantity}</span>
+              <span className="min-w-8 text-center">{quantity}</span>
               <button
                 type="button"
                 className="p-3 hover:bg-mist"
@@ -185,17 +179,15 @@ export default function ProductDetails() {
                 <Plus size={16} />
               </button>
             </div>
-          </div>
 
-          <div className="purchase-actions mt-6 flex gap-3">
             <Button
               size="lg"
-              className="min-w-0 flex-1"
+              className="min-w-0 flex-1 px-4 sm:px-6"
               disabled={!inStock || !variant}
               onClick={() => variant && addToCart(product, quantity, variant.id)}
             >
-              <ShoppingCart size={18} />
-              {t('common.addToCartLong')}
+              <ShoppingCart size={18} className="shrink-0" />
+              <span className="truncate">{t('common.addToCartLong')}</span>
             </Button>
           </div>
 
@@ -226,6 +218,71 @@ export default function ProductDetails() {
       ) : null}
     </section>
   )
+}
+
+const DESCRIPTION_LIMIT = 300
+
+/** Collapse admin padding spaces/newlines so they don't fake a long description or cut content. */
+function normalizeDescription(text: string): string {
+  return text
+    .replace(/\r\n/g, '\n')
+    .replace(/[^\S\n]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+function compactDescription(text: string): string {
+  return text.replace(/\s+/g, ' ').trim()
+}
+
+function previewText(text: string, limit: number): string {
+  const slice = compactDescription(text).slice(0, limit)
+  const sentenceAt = Math.max(
+    slice.lastIndexOf('.'),
+    slice.lastIndexOf('،'),
+    slice.lastIndexOf('؟'),
+    slice.lastIndexOf('!'),
+  )
+  const spaceAt = slice.lastIndexOf(' ')
+  const minBreak = Math.floor(limit * 0.6)
+  const breakAt = sentenceAt >= minBreak ? sentenceAt : spaceAt
+  const cut = breakAt >= minBreak ? slice.slice(0, breakAt) : slice
+  return `${cut.trimEnd()}…`
+}
+
+function ProductDescription({ text }: { text: string }) {
+  const { t } = useLocale()
+  const [expanded, setExpanded] = useState(false)
+  const cleaned = normalizeDescription(text)
+  const long = compactDescription(cleaned).length > DESCRIPTION_LIMIT
+  const visible = long && !expanded ? previewText(cleaned, DESCRIPTION_LIMIT) : cleaned
+
+  return (
+    <div className="mt-5">
+      <p className={`leading-8 text-muted ${long && !expanded ? '' : 'whitespace-pre-line'}`}>{visible}</p>
+      {long ? (
+        <button
+          type="button"
+          className="mt-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 font-['Cairo',var(--font-sans)] text-sm font-semibold text-slate-900 transition hover:border-slate-300 hover:bg-slate-50"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded ? t('product.readLess') : t('product.readMore')}
+          {expanded ? <ChevronUp size={16} aria-hidden /> : <ChevronDown size={16} aria-hidden />}
+        </button>
+      ) : null}
+    </div>
+  )
+}
+
+function optionButtonClass(selected: boolean) {
+  return [
+    "inline-flex items-center justify-center rounded-full border px-4 py-2 font-['Cairo',var(--font-sans)] text-sm font-semibold transition",
+    selected
+      ? 'border-[#e11d48] bg-[#e11d48] text-white shadow-[0_8px_18px_rgba(225,29,72,0.28)]'
+      : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50',
+  ].join(' ')
 }
 
 function imagesForColor(gallery: ProductImage[], color: string): string[] {

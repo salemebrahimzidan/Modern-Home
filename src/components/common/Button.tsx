@@ -11,12 +11,13 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-dark shadow-sm',
-  secondary: 'bg-ink text-white hover:bg-ink/90',
-  ghost: 'bg-transparent text-ink hover:bg-mist',
-  outline: 'border border-mist bg-surface text-ink hover:border-accent hover:bg-accent-soft hover:text-accent',
-  danger: 'bg-danger text-white hover:bg-danger/90',
-  soft: 'bg-accent-soft text-accent',
+  primary:
+    'bg-[#e11d48] text-white shadow-[0_8px_18px_rgba(225,29,72,0.28)] hover:bg-[#be123c]',
+  secondary: 'border border-[#e2e8f0] bg-white text-[#0f172a] hover:bg-[#f8fafc]',
+  ghost: 'bg-transparent text-[#0f172a] hover:bg-[#f1f5f9]',
+  outline: 'border border-[#e2e8f0] bg-white text-[#0f172a] hover:border-[#cbd5e1] hover:bg-[#f8fafc]',
+  danger: 'bg-[#b42318] text-white hover:bg-[#912018]',
+  soft: 'bg-[#fff1f2] text-[#e11d48] hover:bg-[#ffe4e6]',
 }
 
 const sizes: Record<ButtonSize, string> = {
@@ -38,7 +39,7 @@ export default function Button({
     <button
       type={type}
       className={[
-        'inline-flex min-w-0 max-w-full items-center justify-center gap-2 font-medium transition disabled:cursor-not-allowed disabled:opacity-50',
+        "inline-flex min-w-0 max-w-full items-center justify-center gap-2 rounded-full font-['Cairo'] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50",
         variants[variant],
         sizes[size],
         fullWidth ? 'w-full' : '',

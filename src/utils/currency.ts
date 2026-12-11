@@ -7,8 +7,12 @@ const numberLocales: Record<Locale, string> = {
   en: 'en-EG',
 }
 
+export function formatAmount(amount: number, locale: Locale = 'ar'): string {
+  return amount.toLocaleString(numberLocales[locale])
+}
+
 export function formatCurrency(amount: number, locale: Locale = 'ar'): string {
-  return `${amount.toLocaleString(numberLocales[locale])} ${localized(storeConfig.currencyLabel, locale)}`
+  return `${formatAmount(amount, locale)} ${localized(storeConfig.currencyLabel, locale)}`
 }
 
 /** Western digits so order files and WhatsApp totals match the checkout template. */
