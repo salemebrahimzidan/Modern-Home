@@ -1,5 +1,6 @@
-import { Check, ChevronDown, RotateCcw } from 'lucide-react'
+import { Check, ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { storeConfig } from '../../config/store'
 import { useLocale } from '../../hooks/useLocale'
 import { localized } from '../../i18n/types'
 import type { Category } from '../../types/category'
@@ -10,11 +11,15 @@ function FilterSelect({
   value,
   options,
   onChange,
+  active = false,
+  className,
 }: {
   label: string
   value: string
   options: Array<{ value: string; label: string }>
   onChange: (value: string) => void
+  active?: boolean
+  className?: string
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -53,8 +58,11 @@ function FilterSelect({
   }
 
   return (
-    <div ref={rootRef} className="catalog-select">
-      <span>{label}</span>
+    <div
+      ref={rootRef}
+      className={['catalog-select', active ? 'is-active' : '', className].filter(Boolean).join(' ')}
+    >
+      <span className="catalog-field-label">{label}</span>
       <button
         ref={triggerRef}
         type="button"
@@ -65,7 +73,7 @@ function FilterSelect({
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
       >
-        <span>{selected?.label}</span>
+        <span className="catalog-select-value">{selected?.label}</span>
         <ChevronDown size={16} className={open ? 'is-open' : undefined} />
       </button>
       {open ? (
@@ -123,6 +131,7 @@ interface ProductFiltersProps {
   onMinPriceChange: (value: string) => void
   onMaxPriceChange: (value: string) => void
   onReset: () => void
+  resultCount?: number
 }
 
 export default function ProductFilters({
@@ -136,6 +145,7 @@ export default function ProductFilters({
   onMinPriceChange,
   onMaxPriceChange,
   onReset,
+  resultCount,
 }: ProductFiltersProps) {
   const { locale, t } = useLocale()
   const [open, setOpen] = useState(false)
@@ -151,76 +161,104 @@ export default function ProductFilters({
     [t],
   )
 
-  const hasActiveFilters = Boolean(
-    categorySlug || minPrice || maxPrice || (sort !== 'newest' && sort !== 'featured'),
-  )
-
-  const panel = (
-    <div id="product-filters-panel" className="catalog-filter-panel">
-      <div className="catalog-filter-grid">
-        <FilterSelect
-          label={t('common.category')}
-          value={categorySlug}
-          onChange={onCategoryChange}
-          options={[
-            { value: '', label: locale === 'ar' ? 'كل الأقسام' : 'All categories' },
-            ...categories.map((category) => ({
-              value: category.slug,
-              label: localized(category.name, locale),
-            })),
-          ]}
-        />
-        <label>
-          {t('common.minPrice')}
-          <input
-            type="number"
-            min={0}
-            inputMode="numeric"
-            value={minPrice}
-            onChange={(event) => onMinPriceChange(event.target.value)}
-            placeholder={t('common.from')}
-          />
-        </label>
-        <label>
-          {t('common.maxPrice')}
-          <input
-            type="number"
-            min={0}
-            inputMode="numeric"
-            value={maxPrice}
-            onChange={(event) => onMaxPriceChange(event.target.value)}
-            placeholder={t('common.to')}
-          />
-        </label>
-        <FilterSelect
-          label={t('common.sort')}
-          value={sort}
-          onChange={(value) => onSortChange(value as ProductSortOption)}
-          options={sortOptions}
-        />
-      </div>
-    </div>
-  )
+  const sortIsDefault = sort === 'newest' || sort === 'featured'
+  const hasActiveFilters = Boolean(categorySlug || minPrice || maxPrice || !sortIsDefault)
+  const activeCount = [categorySlug, minPrice, maxPrice, sortIsDefault ? '' : sort].filter(Boolean).length
+  const currency = localized(storeConfig.currencyLabel, locale)
 
   return (
-    <div className="catalog-filters">
-      <div className="catalog-filters-toolbar">
-        <button
-          type="button"
-          className="catalog-filter-toggle md:hidden"
-          aria-expanded={open}
-          aria-controls="product-filters-panel"
-          onClick={() => setOpen((value) => !value)}
-        >
+    <div className={open ? 'catalog-filters is-open' : 'catalog-filters'}>
+      <button
+        type="button"
+        className="catalog-filter-toggle"
+        aria-expanded={open}
+        aria-controls="product-filters-panel"
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="catalog-filter-toggle-label">
+          <SlidersHorizontal size={16} />
           {t('common.filter')}
-          <ChevronDown size={16} className={open ? 'rotate-180' : undefined} />
-        </button>
-        <button type="button" onClick={onReset} disabled={!hasActiveFilters} className="catalog-reset">
-          <RotateCcw size={13} />
-          {t('common.reset')}
-        </button>
+          {activeCount > 0 ? <span className="catalog-filter-badge">{activeCount}</span> : null}
+        </span>
+        <ChevronDown size={16} className={open ? 'is-open' : undefined} />
+      </button>
+
+      <div id="product-filters-panel" className="catalog-filter-panel">
+        <div className="catalog-filter-grid">
+          <FilterSelect
+            className="catalog-field-category"
+            label={t('common.category')}
+            value={categorySlug}
+            active={Boolean(categorySlug)}
+            onChange={onCategoryChange}
+            options={[
+              { value: '', label: locale === 'ar' ? 'كل الأقسام' : 'All categories' },
+              ...categories.map((category) => ({
+                value: category.slug,
+                label: localized(category.name, locale),
+              })),
+            ]}
+          />
+          <div className="catalog-price">
+            <label className={minPrice ? 'catalog-price-field is-active' : 'catalog-price-field'}>
+              <span className="catalog-field-label">{t('common.minPrice')}</span>
+              <span className="catalog-price-input">
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={minPrice}
+                  onChange={(event) => onMinPriceChange(event.target.value)}
+                  placeholder={t('common.from')}
+                  aria-label={t('common.minPrice')}
+                />
+                <span className="catalog-price-unit">{currency}</span>
+              </span>
+            </label>
+            <label className={maxPrice ? 'catalog-price-field is-active' : 'catalog-price-field'}>
+              <span className="catalog-field-label">{t('common.maxPrice')}</span>
+              <span className="catalog-price-input">
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={maxPrice}
+                  onChange={(event) => onMaxPriceChange(event.target.value)}
+                  placeholder={t('common.to')}
+                  aria-label={t('common.maxPrice')}
+                />
+                <span className="catalog-price-unit">{currency}</span>
+              </span>
+            </label>
+          </div>
+          <FilterSelect
+            className="catalog-field-sort"
+            label={t('common.sort')}
+            value={sort}
+            active={!sortIsDefault}
+            onChange={(value) => onSortChange(value as ProductSortOption)}
+            options={sortOptions}
+          />
+        </div>
       </div>
-      <div className={open ? 'block' : 'hidden md:block'}>{panel}</div>
+
+      {typeof resultCount === 'number' || hasActiveFilters ? (
+        <div className="catalog-controls-foot">
+          {typeof resultCount === 'number' ? (
+            <p className="catalog-count">{t('common.productCount', { count: resultCount })}</p>
+          ) : (
+            <span />
+          )}
+          {hasActiveFilters ? (
+            <button type="button" onClick={onReset} className="catalog-reset">
+              <RotateCcw size={14} />
+              {t('common.reset')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }

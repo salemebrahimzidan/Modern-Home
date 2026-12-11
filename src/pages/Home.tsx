@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import CategoriesSection from '../components/home/Categories'
 import Hero from '../components/home/Hero'
 import ShoppingGuide from '../components/home/ShoppingGuide'
 import WhatsAppCta from '../components/home/WhatsAppCta'
@@ -43,7 +42,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <CategoriesSection />
       <section className="catalog-section">
         <CatalogBrowser
           anchorId="catalog"

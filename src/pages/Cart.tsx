@@ -368,7 +368,7 @@ export default function Cart() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#178a45] px-5 py-3 text-sm font-medium text-white hover:bg-[#146c37] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#e11d48] px-5 py-3 font-['Cairo'] text-sm font-semibold text-white shadow-[0_8px_18px_rgba(225,29,72,0.28)] hover:bg-[#be123c] disabled:opacity-60"
                 >
                   <Check size={16} aria-hidden />
                   {submitting ? t('checkout.placing') : t('checkout.place')}
@@ -376,7 +376,7 @@ export default function Cart() {
                 <button
                   type="button"
                   onClick={() => navigate('/products')}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#fff1f2] px-5 py-3 text-sm font-medium text-[#e11d48] hover:bg-[#ffe4e6]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#fecdd3] bg-white px-5 py-3 font-['Cairo'] text-sm font-semibold text-[#e11d48] hover:bg-[#fff1f2]"
                 >
                   <Trash2 size={16} aria-hidden />
                   {t('cart.cancelOrder')}

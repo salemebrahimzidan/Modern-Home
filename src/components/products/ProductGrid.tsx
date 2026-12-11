@@ -10,9 +10,8 @@ interface ProductGridProps {
   emptyDescription?: string
 }
 
-/** Container queries so columns follow available width, not just the viewport. */
-export const productGridClassName =
-  'grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4'
+/** Columns follow the grid's width, so a sidebar or a phone gets a fitting card size. */
+export const productGridClassName = 'product-grid'
 
 export function ProductGridShell({ children }: { children: ReactNode }) {
   return (

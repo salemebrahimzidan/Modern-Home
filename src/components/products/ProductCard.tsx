@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { ShoppingBag } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import DirectionalArrow from '../common/DirectionalArrow'
 import { useCatalog } from '../../context/CatalogContext'
@@ -7,8 +7,9 @@ import { useLocale } from '../../hooks/useLocale'
 import { getCategoryName } from '../../services/catalog'
 import type { Product } from '../../types/product'
 import { localized } from '../../i18n/types'
+import { storeConfig } from '../../config/store'
 import { FALLBACK_IMAGE } from '../../utils/images'
-import { formatCurrency } from '../../utils/currency'
+import { formatAmount } from '../../utils/currency'
 import { getProductDiscount, getProductPath } from '../../utils/product'
 export default function ProductCard({ product }: { product: Product }) {
   const { addToCart } = useCart()
@@ -17,6 +18,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const name = localized(product.name, locale)
   const path = getProductPath(product)
   const discount = getProductDiscount(product)
+  const currency = localized(storeConfig.currencyLabel, locale)
   return (
     <article className="refined-product">
       <Link to={path} className="refined-product-image">
@@ -30,11 +32,13 @@ export default function ProductCard({ product }: { product: Product }) {
           }}
         />
         {discount ? (
-          <span className="product-badge">
-            {t('common.discount', { percent: discount })}
+          <span className="product-badge product-badge--sale" aria-label={t('common.discount', { percent: discount })}>
+            {locale === 'ar'
+              ? `خصم ${discount.toLocaleString('ar-EG')}\u066A`
+              : `${discount}% off`}
           </span>
         ) : product.isNew ? (
-          <span className="product-badge">{t('common.new')}</span>
+          <span className="product-badge product-badge--new">{t('common.new')}</span>
         ) : null}
       </Link>
       <div className="refined-product-copy">
@@ -48,17 +52,24 @@ export default function ProductCard({ product }: { product: Product }) {
           ))}
         </div>
         <div className="product-prices">
-          <strong>{formatCurrency(product.price, locale)}</strong>
+          <strong>
+            <span className="product-price-amount">{formatAmount(product.price, locale)}</span>
+            <span className="product-price-currency">{currency}</span>
+          </strong>
           {product.oldPrice && product.oldPrice > product.price ? (
-            <del>{formatCurrency(product.oldPrice, locale)}</del>
+            <del className="product-price-was">
+              <span>{formatAmount(product.oldPrice, locale)}</span>
+            </del>
           ) : null}
         </div>
         <div className="product-card-actions">
-          <Link to={path}>
-            {t('common.details')}
-            <DirectionalArrow size={13} />
+          <Link to={path} className="product-card-details">
+            <DirectionalArrow size={16} />
+            <span>{t('common.details')}</span>
           </Link>
           <button
+            type="button"
+            className="product-card-cart"
             disabled={product.stock <= 0}
             onClick={() => addToCart(product)}
             aria-label={
@@ -67,12 +78,14 @@ export default function ProductCard({ product }: { product: Product }) {
                 : t('product.addAria', { name })
             }
           >
-            {product.stock <= 0
-              ? locale === 'ar'
-                ? 'غير متوفر'
-                : 'Unavailable'
-              : t('common.addToCart')}
-            {product.stock > 0 ? <Plus size={15} /> : null}
+            <ShoppingBag size={16} strokeWidth={2} aria-hidden />
+            <span>
+              {product.stock <= 0
+                ? locale === 'ar'
+                  ? 'غير متوفر'
+                  : 'Unavailable'
+                : t('common.addToCart')}
+            </span>
           </button>
         </div>
       </div>
