@@ -101,19 +101,19 @@
     "ctaTitle": "Need help choosing the right product?",
     "ctaBody": "Message us on WhatsApp and we will help you pick the right kitchen tool for your home or showroom. The number can be changed in store settings ({phone}).",
     "ctaButton": "Contact us on WhatsApp",
-    "seoTitle": "Home"
+    "seoTitle": "Home and kitchen tools in Egypt"
   },
   "products": {
     "eyebrow": "Showroom",
     "allTitle": "All products",
     "allDescription": "Search and filter by category, price, and sort order.",
     "shopCategory": "Shop {name} from the kitchenware showroom.",
-    "browseAll": "Browse all kitchen tools and supplies with search and filters.",
+    "browseAll": "Buy home and kitchen tools online, with prices in EGP and live availability.",
     "emptyTitle": "No products right now",
     "emptyDescription": "We could not find products matching your search or filters.",
     "emptyDefaultTitle": "No products",
     "emptyDefaultDescription": "Try changing the search or filters.",
-    "seoTitle": "Products"
+    "seoTitle": "Buy home tools online"
   },
   "product": {
     "detailsSeo": "Product details",
@@ -138,15 +138,15 @@
     "readLess": "Read less"
   },
   "categoriesPage": {
-    "seoTitle": "Categories",
-    "seoDescription": "Browse kitchen tools and supplies by category.",
+    "seoTitle": "Homeware categories",
+    "seoDescription": "Kitchen and home categories currently stocked in the store.",
     "eyebrow": "Collections",
     "title": "Kitchen categories",
     "description": "Choose a category to browse related products."
   },
   "offers": {
-    "seoTitle": "Offers",
-    "seoDescription": "Discounts and special offers on kitchen tools and supplies.",
+    "seoTitle": "Kitchen tool offers",
+    "seoDescription": "Reduced prices on kitchen tools that are available now, in EGP.",
     "eyebrow": "Best deals",
     "title": "Kitchenware offers",
     "description": "Discounted cookware, prep tools, and storage. Old and new prices are clear before you order on WhatsApp.",

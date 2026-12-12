@@ -20,8 +20,8 @@ export default function CategoryCard({ category }: { category: Category }) {
     )?.image ?? category.image
 
   return (
-    <Link to={`/products?category=${category.slug}`} className="category-tile">
-      <img src={cover} alt="" />
+    <Link to={`/categories/${category.slug}`} className="category-tile">
+      <img src={cover} alt={name} loading="lazy" decoding="async" />
       <span className="category-tile-label">
         <span>{name}</span>
         <DirectionalArrow size={18} />

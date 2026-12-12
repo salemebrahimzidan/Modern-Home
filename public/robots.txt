@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /cart
+Disallow: /login
+Disallow: /register
+Disallow: /account
+Disallow: /my-orders
+Disallow: /order/
 
 Sitemap: https://modernhome1311.com/sitemap.xml

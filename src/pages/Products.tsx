@@ -5,6 +5,7 @@ import { useCatalog } from '../context/CatalogContext'
 import { useLocale } from '../hooks/useLocale'
 import { usePageSeo } from '../hooks/usePageSeo'
 import { localized } from '../i18n/types'
+import { breadcrumbJsonLd } from '../seo/structuredData'
 import { filterAndSortProducts, getCategoryBySlug } from '../services/catalog'
 import type { ProductSortOption } from '../types/product'
 
@@ -44,12 +45,25 @@ export default function ProductsPage() {
     : undefined
   const categoryName = selectedCategory ? localized(selectedCategory.name, locale) : undefined
 
-  usePageSeo(
-    categoryName ?? t('products.seoTitle'),
-    selectedCategory
+  const searching = Boolean(query.search || query.minPrice || query.maxPrice || query.sort !== 'newest')
+  usePageSeo({
+    title: categoryName ?? t('products.seoTitle'),
+    description: selectedCategory
       ? t('products.shopCategory', { name: categoryName! })
       : t('products.browseAll'),
-  )
+    path: selectedCategory ? `/categories/${selectedCategory.slug}` : '/products',
+    noindex: searching,
+    jsonLd: searching
+      ? undefined
+      : [
+          breadcrumbJsonLd([
+            { name: t('nav.products'), path: '/products' },
+            ...(selectedCategory
+              ? [{ name: categoryName ?? '', path: `/categories/${selectedCategory.slug}` }]
+              : []),
+          ]),
+        ],
+  })
 
   const visible = useMemo(
     () =>

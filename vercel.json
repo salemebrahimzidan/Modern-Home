@@ -1,13 +1,24 @@
 {
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/sitemap.xml",
       "headers": [{ "key": "Content-Type", "value": "application/xml; charset=utf-8" }]
+    },
+    {
+      "source": "/google-merchant.xml",
+      "headers": [{ "key": "Content-Type", "value": "application/xml; charset=utf-8" }]
     }
   ],
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/google-merchant.xml", "destination": "/api/merchant-feed" },
     {
-      "source": "/((?!google[0-9a-f]+\\.html$|sitemap\\.xml$|robots\\.txt$).*)",
+      "source": "/media/product-images/:productId/:imageFile",
+      "destination": "/api/product-image?productId=:productId&imageFile=:imageFile"
+    },
+    {
+      "source": "/((?!google[0-9a-f]+\\.html$|sitemap\\.xml$|robots\\.txt$|google-merchant\\.xml$|api/|media/product-images/).*)",
       "destination": "/index.html"
     }
   ]

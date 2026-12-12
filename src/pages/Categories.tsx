@@ -3,6 +3,7 @@ import CategoryCard from '../components/categories/CategoryCard'
 import { useCatalog } from '../context/CatalogContext'
 import { useLocale } from '../hooks/useLocale'
 import { usePageSeo } from '../hooks/usePageSeo'
+import { breadcrumbJsonLd } from '../seo/structuredData'
 import { categoriesWithProducts } from '../services/catalog'
 
 export default function CategoriesPage() {
@@ -12,7 +13,14 @@ export default function CategoriesPage() {
     () => categoriesWithProducts(categories, products),
     [categories, products],
   )
-  usePageSeo(t('categoriesPage.seoTitle'), t('categoriesPage.seoDescription'))
+  usePageSeo({
+    title: t('categoriesPage.seoTitle'),
+    description: t('categoriesPage.seoDescription'),
+    path: '/categories',
+    jsonLd: [
+      breadcrumbJsonLd([{ name: t('categoriesPage.title'), path: '/categories' }]),
+    ],
+  })
 
   return (
     <section className="catalog-section">

@@ -9,7 +9,11 @@ import { openWhatsAppChat } from '../utils/whatsapp'
 
 export default function Contact() {
   const { locale, t } = useLocale()
-  usePageSeo(t('contact.seoTitle'), t('contact.seoDescription'))
+  usePageSeo({
+    title: t('contact.seoTitle'),
+    description: t('contact.seoDescription'),
+    path: '/contact',
+  })
 
   return (
     <section className="mx-auto w-full max-w-[1232px] px-4 py-8 sm:px-6 sm:py-12">
