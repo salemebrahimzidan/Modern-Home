@@ -13,8 +13,16 @@ import { usePageSeo } from '../hooks/usePageSeo'
 import { localized } from '../i18n/types'
 import type { ProductImage } from '../types/product'
 import { activeVariants, getCategoryName, getRelatedProducts, variantUnitPrice } from '../services/catalog'
+import { stableProductImageUrl } from '../services/productImages'
+import {
+  absoluteUrl,
+  breadcrumbJsonLd,
+  productJsonLd,
+  productSeoDescription,
+  productSeoTitle,
+} from '../seo/structuredData'
 import { formatCurrency } from '../utils/currency'
-import { getProductDiscount } from '../utils/product'
+import { getProductDiscount, getProductPath } from '../utils/product'
 
 export default function ProductDetails() {
   const { slug } = useParams()
@@ -48,8 +56,47 @@ export default function ProductDetails() {
 
   const productName = product ? localized(product.name, locale) : undefined
   const productDescription = product ? localized(product.description, locale) : undefined
+  const categoryName = product ? getCategoryName(categories, product.categoryId, locale) : ''
+  const category = product ? categories.find((item) => item.id === product.categoryId) : undefined
+  const productPath = product ? getProductPath(product) : `/products/${slug ?? ''}`
+  const seoImages = product
+    ? product.gallery.map((image) => stableProductImageUrl(image.path)).filter((url) => url.startsWith('https://'))
+    : []
+  const seoDescription = product
+    ? productSeoDescription({
+        name: productName ?? '',
+        description: productDescription ?? '',
+        category: categoryName,
+        price: unitPrice,
+        inStock: stock > 0,
+      })
+    : t('product.detailsFallback')
 
-  usePageSeo(productName ?? t('product.detailsSeo'), productDescription ?? t('product.detailsFallback'))
+  usePageSeo({
+    title: product ? productSeoTitle(productName ?? '', unitPrice) : t('product.detailsSeo'),
+    description: seoDescription,
+    path: productPath,
+    noindex: ready && !product,
+    image: seoImages[0],
+    type: 'product',
+    jsonLd: product
+      ? [
+          productJsonLd({
+            name: productName ?? '',
+            description: seoDescription,
+            url: absoluteUrl(productPath),
+            images: seoImages,
+            price: unitPrice,
+            inStock: stock > 0,
+          }),
+          breadcrumbJsonLd([
+            { name: t('nav.products'), path: '/products' },
+            ...(category ? [{ name: categoryName, path: `/categories/${category.slug}` }] : []),
+            { name: productName ?? '', path: productPath },
+          ]),
+        ]
+      : undefined,
+  })
 
   if (!ready || product === undefined) {
     return (
@@ -77,10 +124,18 @@ export default function ProductDetails() {
 
   return (
     <section className="product-detail mx-auto max-w-[1232px] px-4 py-10 sm:px-6">
-      <nav className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+      <nav className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" aria-label="breadcrumb">
         <Link to="/products" className="hover:text-accent">
           {t('nav.products')}
         </Link>
+        {category ? (
+          <>
+            <span>/</span>
+            <Link to={`/categories/${category.slug}`} className="hover:text-accent">
+              {categoryName}
+            </Link>
+          </>
+        ) : null}
         <span>/</span>
         <span className="min-w-0 break-words">{productName}</span>
       </nav>

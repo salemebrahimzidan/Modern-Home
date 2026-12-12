@@ -9,7 +9,7 @@ import { getOfferProducts } from '../services/catalog'
 export default function Offers() {
   const { t } = useLocale()
   const { products } = useCatalog()
-  usePageSeo(t('offers.seoTitle'), t('offers.seoDescription'))
+  usePageSeo({ title: t('offers.seoTitle'), description: t('offers.seoDescription'), path: '/offers' })
   const offers = useMemo(() => getOfferProducts(products), [products])
 
   return (

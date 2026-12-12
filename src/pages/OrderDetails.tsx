@@ -143,7 +143,7 @@ export default function OrderDetails() {
       ? t('account.guestSeoTitle', { reference: order.reference })
       : t('account.seoTitleWithRef', { reference: order.reference })
     : t('account.seoTitle')
-  usePageSeo(pageTitle)
+  usePageSeo({ title: pageTitle, noindex: true })
 
   useEffect(() => {
     if (!id) return

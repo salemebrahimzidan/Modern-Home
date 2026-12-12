@@ -1,3 +1,4 @@
+import { storeConfig } from '../config/store'
 import { FALLBACK_IMAGE } from '../utils/images'
 import { supabase } from '../lib/supabase'
 import type { Product, ProductImage } from '../types/product'
@@ -14,6 +15,12 @@ const INPUT_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 export function isStoragePath(value: string): boolean {
   return STORAGE_PATH.test(value)
+}
+
+export function stableProductImageUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path
+  if (!isStoragePath(path)) return ''
+  return `${storeConfig.siteUrl.replace(/\/$/, '')}/media/product-images/${path}`
 }
 
 function mimeFromName(name: string): string {

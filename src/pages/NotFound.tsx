@@ -4,7 +4,7 @@ import { usePageSeo } from '../hooks/usePageSeo'
 
 export default function NotFound() {
   const { t } = useLocale()
-  usePageSeo(t('notFound.seoTitle'))
+  usePageSeo({ title: t('notFound.seoTitle'), noindex: true })
 
   return (
     <EmptyState

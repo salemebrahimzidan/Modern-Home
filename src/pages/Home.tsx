@@ -8,6 +8,7 @@ import { useLocale } from '../hooks/useLocale'
 import { usePageSeo } from '../hooks/usePageSeo'
 import { localized } from '../i18n/types'
 import { useCatalog } from '../context/CatalogContext'
+import { websiteJsonLd } from '../seo/structuredData'
 import { filterAndSortProducts } from '../services/catalog'
 
 const initialQuery: CatalogQuery = {
@@ -23,7 +24,12 @@ export default function Home() {
   const { locale, t } = useLocale()
   const { products, categories, ready } = useCatalog()
   const ar = locale === 'ar'
-  usePageSeo(t('home.seoTitle'), localized(storeConfig.description, locale))
+  usePageSeo({
+    title: t('home.seoTitle'),
+    description: localized(storeConfig.description, locale),
+    path: '/',
+    jsonLd: [websiteJsonLd()],
+  })
   const [query, setQuery] = useState<CatalogQuery>(initialQuery)
 
   const visible = useMemo(
@@ -47,10 +53,11 @@ export default function Home() {
           anchorId="catalog"
           eyebrow={ar ? 'التشكيلة' : 'The edit'}
           title={ar ? 'اختار من أدوات المطبخ' : 'Choose your kitchen pieces'}
+          titleLevel="h1"
           description={
             ar
-              ? 'ابحث بالاسم أو الوصف، وصفِّ حسب القسم والخامة والسعر.'
-              : 'Search names and descriptions, then filter by category, material, and price.'
+              ? 'أدوات منزلية وأدوات مطبخ للبيت، مع البحث حسب القسم والسعر بالجنيه المصري.'
+              : 'Home and kitchen tools for everyday use, with search by category and price in EGP.'
           }
           sourceProducts={products}
           visibleProducts={visible}

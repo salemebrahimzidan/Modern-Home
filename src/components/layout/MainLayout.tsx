@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import Footer from './Footer'
 import Navbar from './Navbar'
+import GoogleAnalytics from '../analytics/GoogleAnalytics'
 import { FloatingWhatsAppButton } from '../common/WhatsAppButton'
 import ToastViewport from '../common/ToastViewport'
 import { useLocale } from '../../hooks/useLocale'
@@ -13,6 +14,16 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   const { getCartItemsCount } = useCart()
   const { pathname, hash } = useLocation()
   const onePage = false
+  useEffect(() => {
+    if (!/^\/(cart|login|register|account|my-orders|order)(\/|$)/.test(pathname)) return
+    let meta = document.head.querySelector('meta[name="robots"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.setAttribute('name', 'robots')
+      document.head.appendChild(meta)
+    }
+    meta.setAttribute('content', 'noindex, nofollow')
+  }, [pathname])
   useEffect(() => {
     if (hash) {
       requestAnimationFrame(() =>
@@ -51,6 +62,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <Footer />
+      <GoogleAnalytics />
       <FloatingWhatsAppButton />
       {pathname !== '/cart' && !pathname.startsWith('/products/') && (
         <nav

@@ -39,7 +39,7 @@ interface GuestOrderRow {
 export default function GuestOrders() {
   const { locale, t } = useLocale()
   const [rows, setRows] = useState<GuestOrderRow[] | null>(null)
-  usePageSeo(t('account.guestOrdersSeoTitle'))
+  usePageSeo({ title: t('account.guestOrdersSeoTitle'), noindex: true })
 
   useEffect(() => {
     let active = true

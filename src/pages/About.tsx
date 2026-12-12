@@ -6,7 +6,11 @@ import { localized, type Locale, type LocalizedText } from '../i18n/types'
 
 export default function About() {
   const { locale, t } = useLocale()
-  usePageSeo(t('about.seoTitle'), localized(storeConfig.description, locale))
+  usePageSeo({
+    title: t('about.seoTitle'),
+    description: localized(storeConfig.description, locale),
+    path: '/about',
+  })
 
   const cards = [
     { icon: Eye, title: t('about.vision'), body: storeConfig.about.vision },

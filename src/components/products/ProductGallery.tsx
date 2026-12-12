@@ -20,6 +20,8 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
         <img
           src={current}
           alt={alt}
+          fetchPriority="high"
+          decoding="async"
           className="aspect-square w-full object-cover"
           onError={(e) => {
             e.currentTarget.src = FALLBACK_IMAGE
@@ -39,7 +41,7 @@ export default function ProductGallery({ images, alt }: ProductGalleryProps) {
               ].join(' ')}
               aria-label={t('product.showImage', { n: index + 1 })}
             >
-              <img src={image} alt="" className="h-full w-full object-cover" />
+              <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             </button>
           ))}
         </div>

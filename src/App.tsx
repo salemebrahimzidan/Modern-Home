@@ -13,6 +13,7 @@ const Home = lazy(() => import('./pages/Home'))
 const Products = lazy(() => import('./pages/Products'))
 const ProductDetails = lazy(() => import('./pages/ProductDetails'))
 const Categories = lazy(() => import('./pages/Categories'))
+const CategoryDetails = lazy(() => import('./pages/CategoryDetails'))
 const Offers = lazy(() => import('./pages/Offers'))
 const Cart = lazy(() => import('./pages/Cart'))
 const About = lazy(() => import('./pages/About'))
@@ -36,6 +37,7 @@ function AppRoutes() {
           <Route path="/products" element={<Products />} />
           <Route path="/products/:slug" element={<ProductDetails />} />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/categories/:slug" element={<CategoryDetails />} />
           <Route path="/offers" element={<Offers />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/order/:id" element={<OrderDetails />} />
