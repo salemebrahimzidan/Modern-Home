@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import { Package, ShoppingBag } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Footer from './Footer'
 import Navbar from './Navbar'
@@ -13,6 +14,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   const { t, locale } = useLocale()
   const { getCartItemsCount } = useCart()
   const { pathname, hash } = useLocation()
+  const cartCount = getCartItemsCount()
   const onePage = false
   useEffect(() => {
     if (!/^\/(cart|login|register|account|my-orders|order)(\/|$)/.test(pathname)) return
@@ -69,9 +71,24 @@ export default function MainLayout({ children }: { children: ReactNode }) {
           className="mobile-shopping-bar"
           aria-label={locale === 'ar' ? 'التسوق السريع' : 'Quick shopping'}
         >
-          <Link to="/products">{t('nav.products')}</Link>
-          <Link to="/cart">
-            {t('common.cart')} · {getCartItemsCount()} ←
+          <Link to="/products" className="mobile-shopping-bar-link">
+            <Package size={16} aria-hidden />
+            <span>{t('nav.products')}</span>
+          </Link>
+          <Link
+            to="/cart"
+            className="mobile-shopping-bar-link mobile-shopping-bar-cart"
+            aria-label={
+              cartCount > 0 ? t('nav.cartAriaCount', { count: cartCount }) : t('nav.cartAria')
+            }
+          >
+            <span className="mobile-shopping-bar-cart-icon">
+              <ShoppingBag size={16} aria-hidden />
+              {cartCount > 0 ? (
+                <span className="mobile-shopping-bar-count">{cartCount}</span>
+              ) : null}
+            </span>
+            <span>{t('common.cart')}</span>
           </Link>
         </nav>
       )}

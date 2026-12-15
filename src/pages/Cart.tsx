@@ -1,4 +1,4 @@
-import { Banknote, Check, ChevronDown, ClipboardList, Home, MapPin, Phone, Smartphone, StickyNote, Trash2, User } from 'lucide-react'
+import { Banknote, Check, ChevronDown, ClipboardList, Home, MapPin, Phone, Trash2, User } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CartItem from '../components/cart/CartItem'
@@ -12,8 +12,6 @@ import {
   placeGuestOrder,
   placeOrder,
   rememberCheckoutContact,
-  submitGuestVodafoneProof,
-  submitVodafoneProof,
   type StorePaymentMethod,
 } from '../services/orders'
 import { rememberGuestOrder } from '../utils/guestOrders'
@@ -32,8 +30,6 @@ interface CheckoutForm {
   landmark: string
   notes: string
   method: StorePaymentMethod
-  senderPhone: string
-  transferReference: string
 }
 
 const GOVERNORATES = [
@@ -79,8 +75,6 @@ const emptyForm: CheckoutForm = {
   landmark: '',
   notes: '',
   method: 'cod',
-  senderPhone: '',
-  transferReference: '',
 }
 
 export default function Cart() {
@@ -118,12 +112,6 @@ export default function Cart() {
     if (!form.governorate.trim()) next.governorate = t('validation.governorateRequired')
     if (!form.city.trim()) next.city = t('validation.cityRequired')
     if (!form.street.trim()) next.street = t('validation.streetRequired')
-    if (form.method === 'vodafone_cash') {
-      if (!isValidEgyptianPhone(form.senderPhone)) next.senderPhone = t('validation.phoneInvalid')
-      if (form.transferReference.trim().length < 4) {
-        next.transferReference = t('checkout.referenceRequired')
-      }
-    }
     setErrors(next)
     if (Object.keys(next).length > 0) return
 
@@ -137,13 +125,10 @@ export default function Cart() {
         const addressId = await createAddress(userId, form)
         const orderId = await placeOrder({
           addressId,
-          method: form.method,
+          method: 'cod',
           idempotencyKey: idempotencyKey.current,
           note: form.notes,
         })
-        if (form.method === 'vodafone_cash') {
-          await submitVodafoneProof(orderId, form.senderPhone, form.transferReference)
-        }
         clearCart()
         navigate(`/account/orders/${orderId}`)
         return
@@ -155,18 +140,10 @@ export default function Cart() {
           variantId: item.variantId,
           quantity: item.quantity,
         })),
-        method: form.method,
+        method: 'cod',
         idempotencyKey: idempotencyKey.current,
         note: form.notes,
       })
-      if (form.method === 'vodafone_cash') {
-        await submitGuestVodafoneProof(
-          guest.orderId,
-          guest.accessToken,
-          form.senderPhone,
-          form.transferReference,
-        )
-      }
       rememberGuestOrder(guest)
       clearCart()
       navigate(`/order/${guest.orderId}`)
@@ -235,13 +212,6 @@ export default function Cart() {
                   error={errors.city}
                 />
                 <Field
-                  label={t('checkout.area')}
-                  icon={<MapPin className="h-4 w-4" />}
-                  value={form.area}
-                  onChange={set('area')}
-                  placeholder={t('checkout.areaPlaceholder')}
-                />
-                <Field
                   label={t('checkout.street')}
                   icon={<Home className="h-4 w-4" />}
                   value={form.street}
@@ -249,45 +219,6 @@ export default function Cart() {
                   error={errors.street}
                   placeholder={t('checkout.streetPlaceholder')}
                 />
-                <Field
-                  label={t('checkout.building')}
-                  icon={<Home className="h-4 w-4" />}
-                  value={form.building}
-                  onChange={set('building')}
-                  placeholder={t('checkout.buildingPlaceholder')}
-                />
-                <Field
-                  label={t('checkout.floor')}
-                  icon={<Home className="h-4 w-4" />}
-                  value={form.floor}
-                  onChange={set('floor')}
-                  placeholder={t('checkout.floorPlaceholder')}
-                />
-                <Field
-                  label={t('checkout.apartment')}
-                  icon={<Home className="h-4 w-4" />}
-                  value={form.apartment}
-                  onChange={set('apartment')}
-                  placeholder={t('checkout.apartmentPlaceholder')}
-                />
-                <div className="@3xl:col-span-2">
-                <Field
-                  label={t('checkout.landmark')}
-                  icon={<MapPin className="h-4 w-4" />}
-                  value={form.landmark}
-                  onChange={set('landmark')}
-                  placeholder={t('checkout.landmarkPlaceholder')}
-                />
-                </div>
-                <div className="@3xl:col-span-3">
-                <AreaField
-                  label={t('cart.notes')}
-                  icon={<StickyNote className="h-4 w-4" />}
-                  value={form.notes}
-                  onChange={set('notes')}
-                  placeholder={t('cart.notesPlaceholder')}
-                />
-                </div>
                 </div>
               </Panel>
               </div>
@@ -312,56 +243,17 @@ export default function Cart() {
                 </Panel>
                 <Panel title={t('checkout.method')} icon={<Banknote size={18} />} tone="amber" plain>
                   <PayOption
-                    checked={form.method === 'cod'}
+                    checked
                     label={t('checkout.cod')}
                     icon={<Banknote size={16} />}
                     onChange={() => set('method')('cod')}
                   />
-                  <PayOption
-                    checked={form.method === 'vodafone_cash'}
-                    label={t('checkout.vodafone')}
-                    icon={<Smartphone size={16} />}
-                    onChange={() => set('method')('vodafone_cash')}
-                  />
-                  {form.method === 'vodafone_cash' ? (
-                    <>
-                      <Field
-                        label={t('checkout.senderPhone')}
-                        icon={<Phone className="h-4 w-4" />}
-                        value={form.senderPhone}
-                        onChange={set('senderPhone')}
-                        error={errors.senderPhone}
-                        inputMode="tel"
-                      />
-                      <Field
-                        label={t('checkout.reference')}
-                        icon={<StickyNote className="h-4 w-4" />}
-                        value={form.transferReference}
-                        onChange={set('transferReference')}
-                        error={errors.transferReference}
-                      />
-                      <p className="text-xs leading-6 text-[#667085]">{t('checkout.vodafoneNote')}</p>
-                    </>
-                  ) : null}
                 </Panel>
               </div>
 
               <CartSummary embedded />
                 </div>
               </section>
-
-              <p className="text-sm leading-6 text-[#667085]">{t('checkout.guestOk')}</p>
-
-              <Panel title={t('cart.orderNotes')} icon={<StickyNote size={18} />} tone="green">
-                <AreaField
-                  label={t('cart.orderNotes')}
-                  icon={<StickyNote className="h-4 w-4" />}
-                  value={form.notes}
-                  onChange={set('notes')}
-                  placeholder={t('cart.orderNotesPlaceholder')}
-                  hideLabel
-                />
-              </Panel>
 
               {message ? <p className="text-sm text-danger">{message}</p> : null}
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -602,37 +494,5 @@ function SelectField({
         </div>
       ) : null}
     </div>
-  )
-}
-
-function AreaField({
-  label,
-  icon,
-  value,
-  onChange,
-  placeholder,
-  hideLabel = false,
-}: {
-  label: string
-  icon: ReactNode
-  value: string
-  onChange: (value: string) => void
-  placeholder: string
-  hideLabel?: boolean
-}) {
-  return (
-    <label className="block text-xs font-medium text-[#667085]">
-      {hideLabel ? <span className="sr-only">{label}</span> : label}
-      <span className="relative mt-1 block">
-        <span className="pointer-events-none absolute start-3 top-3 text-[#98a2b3]">{icon}</span>
-        <textarea
-          value={value}
-          placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value)}
-          rows={2}
-          className={`${fieldClass} border-[#e7ebf0] py-2.5`}
-        />
-      </span>
-    </label>
   )
 }
