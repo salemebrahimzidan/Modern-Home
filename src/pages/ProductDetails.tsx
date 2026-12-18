@@ -1,18 +1,17 @@
-import { ChevronDown, ChevronUp, Minus, Plus, ShoppingCart } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Minus, Plus, ShoppingCart } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import EmptyState from '../components/common/EmptyState'
 import Button from '../components/common/Button'
 import Loading from '../components/common/Loading'
 import ProductGallery from '../components/products/ProductGallery'
-import ProductGrid from '../components/products/ProductGrid'
 import { useCatalog } from '../context/CatalogContext'
 import { useCart } from '../hooks/useCart'
 import { useLocale } from '../hooks/useLocale'
 import { usePageSeo } from '../hooks/usePageSeo'
 import { localized } from '../i18n/types'
 import type { ProductImage } from '../types/product'
-import { activeVariants, getCategoryName, getRelatedProducts, variantUnitPrice } from '../services/catalog'
+import { activeVariants, getCategoryName, variantUnitPrice } from '../services/catalog'
 import { stableProductImageUrl } from '../services/productImages'
 import {
   absoluteUrl,
@@ -26,6 +25,7 @@ import { getProductDiscount, getProductPath } from '../utils/product'
 
 export default function ProductDetails() {
   const { slug } = useParams()
+  const navigate = useNavigate()
   const { locale, t } = useLocale()
   const { addToCart } = useCart()
   const { products, categories, ready } = useCatalog()
@@ -117,32 +117,50 @@ export default function ProductDetails() {
     )
   }
 
-  const related = getRelatedProducts(products, product, 4)
   const discount = getProductDiscount({ ...product, price: unitPrice })
   const inStock = stock > 0
   const specEntries = product.specifications ?? []
+  const backFallback = category ? `/categories/${category.slug}` : '/'
+  const backLabel = category ? t('common.backTo', { name: categoryName }) : t('common.back')
+  const BackIcon = locale === 'ar' ? ArrowRight : ArrowLeft
 
   return (
     <section className="product-detail mx-auto max-w-[1232px] px-4 py-10 sm:px-6">
-      <nav className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted" aria-label="breadcrumb">
-        <Link to="/products" className="hover:text-accent">
-          {t('nav.products')}
-        </Link>
-        {category ? (
-          <>
-            <span>/</span>
-            <Link to={`/categories/${category.slug}`} className="hover:text-accent">
-              {categoryName}
-            </Link>
-          </>
-        ) : null}
-        <span>/</span>
-        <span className="min-w-0 break-words">{productName}</span>
-      </nav>
+      <div className="mb-6">
+        <button
+          type="button"
+          onClick={() => {
+            const fromStore =
+              Boolean(document.referrer) && document.referrer.startsWith(window.location.origin)
+            if (fromStore) navigate(-1)
+            else navigate(backFallback)
+          }}
+          className={['product-back-btn', locale === 'ar' ? 'is-rtl' : ''].filter(Boolean).join(' ')}
+          aria-label={backLabel}
+        >
+          <span className="product-back-btn__icon" aria-hidden>
+            <BackIcon size={16} />
+          </span>
+          <span className="product-back-btn__label truncate">{backLabel}</span>
+        </button>
+      </div>
 
       <div className="grid gap-10 lg:grid-cols-2">
         <div>
-          <ProductGallery key={color} images={imagesForColor(product.gallery, color)} alt={productName!} />
+          <ProductGallery
+            images={imagesForColor(product.gallery, color)}
+            alt={productName!}
+            colors={colors.map((option) => ({
+              name: option,
+              image: imagesForColor(product.gallery, option)[0] ?? product.image,
+            }))}
+            selectedColor={color}
+            onColorChange={(option) => {
+              const next = sellable.find((item) => item.color === option)
+              setSelection({ productId: product.id, color: option, size: next?.size ?? '' })
+              setQuantity(1)
+            }}
+          />
         </div>
 
         <div>
@@ -163,35 +181,12 @@ export default function ProductDetails() {
 
           <ProductDescription key={product.id} text={productDescription ?? ''} />
 
-          {colors.length > 0 ? (
-            <div className="mt-6">
-              <p className="text-sm font-medium text-ink">{t('product.color')}</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {colors.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => {
-                      const next = sellable.find((item) => item.color === option)
-                      setSelection({ productId: product.id, color: option, size: next?.size ?? '' })
-                      setQuantity(1)
-                    }}
-                    aria-pressed={option === color}
-                    className={optionButtonClass(option === color)}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          <p className={`mt-4 text-sm font-medium ${inStock ? 'text-success' : 'text-danger'}`}>
+          <p className={`mt-5 text-sm font-medium ${inStock ? 'text-success' : 'text-danger'}`}>
             {inStock ? t('product.inStock', { count: stock }) : t('product.outOfStock')}
           </p>
 
           <div className="purchase-actions mt-4 flex flex-nowrap items-center gap-2 sm:gap-3">
-            {sizes.length > 0 ? (
+            {sizes.length > 1 ? (
               <div
                 className="flex max-w-[42%] min-w-0 shrink-0 gap-2 overflow-x-auto"
                 role="group"
@@ -237,12 +232,13 @@ export default function ProductDetails() {
 
             <Button
               size="lg"
-              className="min-w-0 flex-1 px-4 sm:px-6"
+              className="min-w-0 flex-1 px-3 sm:px-6"
               disabled={!inStock || !variant}
+              aria-label={t('common.addToCartLong')}
               onClick={() => variant && addToCart(product, quantity, variant.id)}
             >
               <ShoppingCart size={18} className="shrink-0" />
-              <span className="truncate">{t('common.addToCartLong')}</span>
+              <span className="hidden truncate sm:inline">{t('common.addToCartLong')}</span>
             </Button>
           </div>
 
@@ -264,13 +260,6 @@ export default function ProductDetails() {
           ) : null}
         </div>
       </div>
-
-      {related.length > 0 ? (
-        <div className="mt-16">
-          <h2 className="mb-6 font-display text-2xl font-bold">{t('product.related')}</h2>
-          <ProductGrid products={related} />
-        </div>
-      ) : null}
     </section>
   )
 }

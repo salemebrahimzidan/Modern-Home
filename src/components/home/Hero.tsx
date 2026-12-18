@@ -6,15 +6,16 @@ import { useLocale } from '../../hooks/useLocale'
 import { localized } from '../../i18n/types'
 import { getFeaturedProducts, getOfferProducts } from '../../services/catalog'
 import type { Product } from '../../types/product'
-import { FALLBACK_IMAGE } from '../../utils/images'
+import { isFallbackImage } from '../../utils/images'
 import { getProductDiscount, getProductPath } from '../../utils/product'
+import SafeImage from '../common/SafeImage'
 
 const SLIDE_LIMIT = 8
 
 function bannerProducts(products: Product[]): Product[] {
   const seen = new Set<string>()
   const slides: Product[] = []
-  const withPhoto = products.filter((product) => product.image && product.image !== FALLBACK_IMAGE)
+  const withPhoto = products.filter((product) => product.image && !isFallbackImage(product.image))
   const source = withPhoto.length > 0 ? withPhoto : products
   for (const product of [...getOfferProducts(source), ...getFeaturedProducts(source, SLIDE_LIMIT), ...source]) {
     if (seen.has(product.id)) continue
@@ -125,11 +126,6 @@ export default function Hero() {
           {slides.map((product, slideIndex) => {
             const name = localized(product.name, locale)
             const discount = getProductDiscount(product)
-            const showImage = (event: React.SyntheticEvent<HTMLImageElement>) => {
-              if (event.currentTarget.src !== FALLBACK_IMAGE) {
-                event.currentTarget.src = FALLBACK_IMAGE
-              }
-            }
             return (
               <Link
                 key={product.id}
@@ -150,21 +146,19 @@ export default function Hero() {
                   </span>
                 ) : null}
                 <div className="home-banner-photo">
-                  <img
+                  <SafeImage
                     className="home-banner-photo-fill"
                     src={product.image}
                     alt=""
                     aria-hidden
                     loading={slideIndex === 0 ? 'eager' : 'lazy'}
-                    onError={showImage}
                   />
-                  <img
+                  <SafeImage
                     className="home-banner-photo-main"
                     src={product.image}
                     alt=""
                     fetchPriority={slideIndex === 0 ? 'high' : 'auto'}
                     loading={slideIndex === 0 ? 'eager' : 'lazy'}
-                    onError={showImage}
                   />
                 </div>
               </Link>

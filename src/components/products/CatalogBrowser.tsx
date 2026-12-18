@@ -28,6 +28,7 @@ interface CatalogBrowserProps {
   title?: string
   titleLevel?: 'h1' | 'h2'
   description?: string
+  showFilters?: boolean
   emptyTitle?: string
   emptyDescription?: string
 }
@@ -43,6 +44,7 @@ export default function CatalogBrowser({
   title,
   titleLevel = 'h2',
   description,
+  showFilters = true,
   emptyTitle,
   emptyDescription,
 }: CatalogBrowserProps) {
@@ -65,19 +67,21 @@ export default function CatalogBrowser({
         ) : null}
 
         <ProductSearch value={query.search} onChange={(value) => onChange('search', value)} />
-        <ProductFilters
-          categories={filterCategories}
-          categorySlug={query.categorySlug}
-          sort={query.sort}
-          minPrice={query.minPrice}
-          maxPrice={query.maxPrice}
-          onCategoryChange={(slug) => onChange('categorySlug', slug)}
-          onSortChange={(value) => onChange('sort', value)}
-          onMinPriceChange={(value) => onChange('minPrice', value)}
-          onMaxPriceChange={(value) => onChange('maxPrice', value)}
-          onReset={onReset}
-          resultCount={loading ? undefined : visibleProducts.length}
-        />
+        {showFilters ? (
+          <ProductFilters
+            categories={filterCategories}
+            categorySlug={query.categorySlug}
+            sort={query.sort}
+            minPrice={query.minPrice}
+            maxPrice={query.maxPrice}
+            onCategoryChange={(slug) => onChange('categorySlug', slug)}
+            onSortChange={(value) => onChange('sort', value)}
+            onMinPriceChange={(value) => onChange('minPrice', value)}
+            onMaxPriceChange={(value) => onChange('maxPrice', value)}
+            onReset={onReset}
+            resultCount={loading ? undefined : visibleProducts.length}
+          />
+        ) : null}
       </div>
 
       {loading ? (

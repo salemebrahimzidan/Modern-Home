@@ -7,6 +7,7 @@ import { formatCurrency } from '../../utils/currency'
 import { getProductDiscount, getProductPath } from '../../utils/product'
 import Button from '../common/Button'
 import { productGridClassName } from '../products/ProductGrid'
+import SafeImage from '../common/SafeImage'
 
 export default function OffersSection() {
   const { locale, t } = useLocale()
@@ -36,7 +37,7 @@ export default function OffersSection() {
                 to={getProductPath(product)}
                 className="min-w-0 overflow-hidden rounded-2xl border border-mist/60 bg-surface shadow-card transition hover:shadow-soft"
               >
-                <img
+                <SafeImage
                   src={product.image}
                   alt={name}
                   loading="lazy"

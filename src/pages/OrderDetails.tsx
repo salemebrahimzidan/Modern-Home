@@ -227,51 +227,76 @@ export default function OrderDetails() {
 
   if (isVisitor) {
     return (
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-        <Link to="/my-orders" className="inline-flex items-center gap-2 text-sm text-muted hover:text-accent">
-          <BackIcon size={16} aria-hidden />
-          {t('account.guestOrders')}
+      <section className="mx-auto max-w-lg px-4 py-6 sm:py-10">
+        <Link
+          to="/my-orders"
+          className={['product-back-btn', locale === 'ar' ? 'is-rtl' : ''].filter(Boolean).join(' ')}
+          aria-label={t('account.guestOrders')}
+        >
+          <span className="product-back-btn__icon" aria-hidden>
+            <BackIcon size={16} />
+          </span>
+          <span className="product-back-btn__label truncate">{t('account.guestOrders')}</span>
         </Link>
-        <div className="mt-6 rounded-2xl border border-[#86efac] bg-[#f0fdf4] p-4 sm:p-5">
-          <p className="text-sm font-semibold text-[#166534]">{t('account.guestOrderSaved')}</p>
-          <p className="mt-1 text-sm leading-6 text-[#3f6212]">{t('account.guestOrderHint')}</p>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <div className="min-w-0 rounded-xl border border-[#bbf7d0] bg-white px-4 py-3">
-              <p className="text-[11px] font-medium uppercase tracking-wide text-[#667085]">
-                {t('account.reference')}
+
+        <div className="guest-order-success mt-5 overflow-hidden rounded-2xl border border-[#bbf7d0] bg-[#f0fdf4]">
+          <div className="flex items-start gap-3 px-4 pt-5 sm:px-5 sm:pt-6">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#16a34a] text-white shadow-[0_8px_18px_rgba(22,163,74,0.28)]">
+              <Check size={18} strokeWidth={2.5} aria-hidden />
+            </span>
+            <div className="min-w-0 pt-0.5">
+              <p className="font-display text-lg font-semibold leading-snug text-[#14532d] sm:text-xl">
+                {t('account.guestOrderSaved')}
               </p>
-              <p className="mt-1 break-all font-display text-2xl text-[#14532d] sm:text-3xl" dir="ltr">
-                {order.reference}
+              <p className="mt-1 text-[13px] leading-6 text-[#3f6212] sm:text-sm">
+                {t('account.guestOrderHint')}
               </p>
             </div>
+          </div>
+
+          <div className="mx-4 mt-4 rounded-xl border border-[#bbf7d0] bg-white px-3.5 py-3.5 sm:mx-5 sm:px-4">
+            <p className="text-[11px] font-medium tracking-wide text-[#667085]">
+              {t('account.reference')}
+            </p>
+            <p
+              className="mt-1 break-all font-display text-[1.35rem] font-semibold leading-none tracking-wide text-[#14532d] sm:text-2xl"
+              dir="ltr"
+            >
+              {order.reference}
+            </p>
+            <p className="mt-2.5 text-[13px] text-[#3f6212]">
+              {t(paymentKey)}
+              <span className="mx-1.5 text-[#86efac]" aria-hidden>
+                ·
+              </span>
+              <span className="font-semibold text-[#166534]">{formatCurrency(order.total, locale)}</span>
+            </p>
+          </div>
+
+          <div className="grid gap-2.5 p-4 sm:grid-cols-2 sm:p-5">
             <button
               type="button"
               onClick={() => void copyReference()}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#86efac] bg-white px-4 py-3 text-sm font-medium text-[#166534] hover:bg-[#ecfdf3]"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#86efac] bg-white px-3 text-sm font-semibold text-[#166534] transition hover:bg-[#ecfdf3]"
             >
-              <Copy size={16} aria-hidden />
+              <Copy size={15} aria-hidden />
               {copied ? t('account.referenceCopied') : t('account.copyReference')}
             </button>
             <button
               type="button"
               onClick={askAboutOrder}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#128C7E] px-4 py-3 text-sm font-medium text-white hover:bg-[#0f7a6e]"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#128C7E] px-3 text-sm font-semibold text-white transition hover:bg-[#0f7a6e]"
             >
-              <WhatsAppIcon size={16} />
-              {t('account.askAboutOrder')}
+              <WhatsAppIcon size={15} />
+              <span className="truncate">{t('account.askAboutOrder')}</span>
             </button>
+            <Link
+              to="/my-orders"
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#14532d] px-3 text-sm font-semibold text-white transition hover:bg-[#166534] sm:col-span-2"
+            >
+              {t('account.viewMyOrders')}
+            </Link>
           </div>
-          <p className="mt-4 text-sm text-[#3f6212]">
-            {t(paymentKey)}
-            {' · '}
-            {formatCurrency(order.total, locale)}
-          </p>
-          <Link
-            to="/my-orders"
-            className="mt-4 inline-flex text-sm font-medium text-[#166534] underline-offset-2 hover:underline"
-          >
-            {t('account.viewMyOrders')}
-          </Link>
         </div>
       </section>
     )

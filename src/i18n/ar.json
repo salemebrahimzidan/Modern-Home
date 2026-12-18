@@ -44,7 +44,9 @@
     "unknownCategory": "قسم غير معروف",
     "contactWhatsapp": "تواصل عبر واتساب",
     "contactWhatsappLong": "تواصل معنا عبر واتساب",
-    "viewAllProducts": "عرض كل المنتجات"
+    "viewAllProducts": "عرض كل المنتجات",
+    "back": "رجوع",
+    "backTo": "العودة إلى {name}"
   },
   "nav": {
     "home": "الرئيسية",

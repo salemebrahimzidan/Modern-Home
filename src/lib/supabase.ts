@@ -32,4 +32,8 @@ const supabaseAnonKey = readRequiredEnv('VITE_SUPABASE_ANON_KEY')
 
 assertBrowserSafeKey(supabaseAnonKey)
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  global: {
+    fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+  },
+})
