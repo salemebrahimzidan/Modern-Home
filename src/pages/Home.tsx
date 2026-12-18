@@ -23,7 +23,6 @@ const initialQuery: CatalogQuery = {
 export default function Home() {
   const { locale, t } = useLocale()
   const { products, categories, ready } = useCatalog()
-  const ar = locale === 'ar'
   usePageSeo({
     title: t('home.seoTitle'),
     description: localized(storeConfig.description, locale),
@@ -51,14 +50,7 @@ export default function Home() {
       <section className="catalog-section">
         <CatalogBrowser
           anchorId="catalog"
-          eyebrow={ar ? 'التشكيلة' : 'The edit'}
-          title={ar ? 'اختار من أدوات المطبخ' : 'Choose your kitchen pieces'}
-          titleLevel="h1"
-          description={
-            ar
-              ? 'أدوات منزلية وأدوات مطبخ للبيت، مع البحث حسب القسم والسعر بالجنيه المصري.'
-              : 'Home and kitchen tools for everyday use, with search by category and price in EGP.'
-          }
+          showFilters={false}
           sourceProducts={products}
           visibleProducts={visible}
           loading={!ready}

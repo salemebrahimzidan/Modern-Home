@@ -15,7 +15,9 @@ export default function MainLayout({ children }: { children: ReactNode }) {
   const { getCartItemsCount } = useCart()
   const { pathname, hash } = useLocation()
   const cartCount = getCartItemsCount()
+  const productDetails = /^\/products\/[^/]+\/?$/.test(pathname)
   const onePage = false
+  const hideFooter = productDetails
   useEffect(() => {
     if (!/^\/(cart|login|register|account|my-orders|order)(\/|$)/.test(pathname)) return
     let meta = document.head.querySelector('meta[name="robots"]')
@@ -40,7 +42,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
     <div
       className={[
         'flex max-w-[100vw] flex-col overflow-x-clip',
-        pathname.startsWith('/products/') ? 'has-purchase-dock' : '',
+        productDetails ? 'has-purchase-dock' : '',
         onePage ? 'h-svh overflow-hidden' : 'min-h-svh',
       ].join(' ')}
     >
@@ -63,10 +65,10 @@ export default function MainLayout({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
-      <Footer />
+      {hideFooter ? null : <Footer />}
       <GoogleAnalytics />
       <FloatingWhatsAppButton />
-      {pathname !== '/cart' && !pathname.startsWith('/products/') && (
+      {pathname !== '/cart' && !productDetails && (
         <nav
           className="mobile-shopping-bar"
           aria-label={locale === 'ar' ? 'التسوق السريع' : 'Quick shopping'}

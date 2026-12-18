@@ -17,13 +17,19 @@ export async function GET(request) {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
   })
   const type = upstream.headers.get('content-type') ?? ''
-  if (!upstream.ok || !type.startsWith('image/')) return new Response('Not found', { status: 404 })
+  if (!upstream.ok || !type.startsWith('image/')) {
+    return new Response('Not found', {
+      status: 404,
+      headers: { 'Cache-Control': 'no-store' },
+    })
+  }
 
   return new Response(upstream.body, {
     status: 200,
     headers: {
       'Content-Type': type,
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      // Short cache only — never immutable, so replaced product photos refresh.
+      'Cache-Control': 'public, max-age=300, must-revalidate',
     },
   })
 }

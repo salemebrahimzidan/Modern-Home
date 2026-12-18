@@ -7,7 +7,7 @@ export const PRODUCT_IMAGE_BUCKET = 'product-images'
 const MAX_EDGE = 1600
 const MAX_UPLOAD_BYTES = 2 * 1024 * 1024
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024
-const SIGNED_URL_SECONDS = 60 * 60 * 6
+const SIGNED_URL_SECONDS = 60 * 60 * 12
 const STORAGE_PATH =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i
 
@@ -17,10 +17,22 @@ export function isStoragePath(value: string): boolean {
   return STORAGE_PATH.test(value)
 }
 
+/** Stable per-product URL via site proxy — does not expire like signed URLs. */
 export function stableProductImageUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path
   if (!isStoragePath(path)) return ''
-  return `${storeConfig.siteUrl.replace(/\/$/, '')}/media/product-images/${path}`
+  const base =
+    typeof window !== 'undefined' && /localhost|127\.0\.0\.1/.test(window.location.hostname)
+      ? window.location.origin
+      : storeConfig.siteUrl.replace(/\/$/, '')
+  return `${base.replace(/\/$/, '')}/media/product-images/${path}`
+}
+
+function resolveImageUrl(path: string, signed: Map<string, string>): string {
+  if (/^https?:\/\//i.test(path)) return path
+  if (!isStoragePath(path)) return FALLBACK_IMAGE
+  // Signed first (works locally + production). Stable proxy next (unique per product, no expiry).
+  return signed.get(path) || stableProductImageUrl(path) || FALLBACK_IMAGE
 }
 
 function mimeFromName(name: string): string {
@@ -101,7 +113,7 @@ export async function attachImageUrls(products: Product[]): Promise<Product[]> {
   return products.map((product) => {
     const gallery = product.gallery.map((image) => ({
       ...image,
-      url: isStoragePath(image.path) ? (signed.get(image.path) ?? FALLBACK_IMAGE) : image.path,
+      url: resolveImageUrl(image.path, signed),
     }))
     const urls = gallery.map((image) => image.url).filter((url) => url !== FALLBACK_IMAGE)
     const display = urls.length > 0 ? urls : [FALLBACK_IMAGE]
@@ -121,7 +133,7 @@ export async function uploadProductImages(
     const path = `${productId}/${id}.webp`
     const uploaded = await supabase.storage.from(PRODUCT_IMAGE_BUCKET).upload(path, blob, {
       contentType: 'image/webp',
-      cacheControl: '31536000',
+      cacheControl: '3600',
       upsert: false,
     })
     if (uploaded.error) throw uploaded.error

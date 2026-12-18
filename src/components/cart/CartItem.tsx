@@ -5,8 +5,8 @@ import { useLocale } from '../../hooks/useLocale'
 import { localized } from '../../i18n/types'
 import type { CartItem as CartItemType } from '../../types/cart'
 import { formatCurrency } from '../../utils/currency'
-import { FALLBACK_IMAGE } from '../../utils/images'
 import { getProductPath } from '../../utils/product'
+import SafeImage from '../common/SafeImage'
 
 interface CartItemProps {
   item: CartItemType
@@ -22,13 +22,10 @@ export default function CartItem({ item }: CartItemProps) {
     <tr className="border-t border-[#eef2f6] even:bg-[#f6f8fa]">
       <td className="px-4 py-3">
         <Link to={getProductPath(item.product)} className="flex items-center gap-3 font-medium text-[#121826] hover:text-accent">
-          <img
+          <SafeImage
             src={item.product.image}
             alt=""
             className="size-11 shrink-0 rounded-lg object-cover"
-            onError={(event) => {
-              event.currentTarget.src = FALLBACK_IMAGE
-            }}
           />
           <span className="line-clamp-2">{name}</span>
         </Link>

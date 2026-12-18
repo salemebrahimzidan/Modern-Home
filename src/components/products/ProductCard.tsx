@@ -1,6 +1,5 @@
 import { ShoppingBag } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import DirectionalArrow from '../common/DirectionalArrow'
 import { useCatalog } from '../../context/CatalogContext'
 import { useCart } from '../../hooks/useCart'
 import { useLocale } from '../../hooks/useLocale'
@@ -8,7 +7,7 @@ import { getCategoryName } from '../../services/catalog'
 import type { Product } from '../../types/product'
 import { localized } from '../../i18n/types'
 import { storeConfig } from '../../config/store'
-import { FALLBACK_IMAGE } from '../../utils/images'
+import SafeImage from '../common/SafeImage'
 import { formatAmount } from '../../utils/currency'
 import { getProductDiscount, getProductPath } from '../../utils/product'
 export default function ProductCard({ product }: { product: Product }) {
@@ -22,15 +21,7 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <article className="refined-product">
       <Link to={path} className="refined-product-image">
-        <img
-          src={product.image}
-          alt={name}
-          loading="lazy"
-          onError={(e) => {
-            if (e.currentTarget.src !== FALLBACK_IMAGE)
-              e.currentTarget.src = FALLBACK_IMAGE
-          }}
-        />
+        <SafeImage src={product.image} alt={name} loading="lazy" />
         {discount ? (
           <span className="product-badge product-badge--sale" aria-label={t('common.discount', { percent: discount })}>
             {locale === 'ar'
@@ -64,8 +55,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
         <div className="product-card-actions">
           <Link to={path} className="product-card-details">
-            <DirectionalArrow size={16} />
-            <span>{t('common.details')}</span>
+            {t('common.details')}
           </Link>
           <button
             type="button"

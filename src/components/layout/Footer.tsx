@@ -4,6 +4,7 @@ import StoreWordmark from '../common/StoreWordmark'
 import WhatsAppIcon from '../common/WhatsAppIcon'
 import { storeConfig } from '../../config/store'
 import { useLocale } from '../../hooks/useLocale'
+
 export default function Footer() {
   const { locale, t } = useLocale()
   const ar = locale === 'ar'

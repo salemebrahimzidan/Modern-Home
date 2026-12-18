@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Product placeholder">
+  <rect width="800" height="800" fill="#eeeee7"/>
+  <rect x="220" y="250" width="360" height="260" rx="18" fill="#d9ddd0"/>
+  <circle cx="320" cy="340" r="36" fill="#c5cbb8"/>
+  <path d="M280 460h240l-56-88-52 64-36-28-96 52z" fill="#c5cbb8"/>
+  <text x="400" y="580" text-anchor="middle" fill="#8a9180" font-family="Arial, sans-serif" font-size="28">Modern Home</text>
+</svg>

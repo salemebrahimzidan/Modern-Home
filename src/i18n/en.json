@@ -44,7 +44,9 @@
     "unknownCategory": "Unknown category",
     "contactWhatsapp": "Chat on WhatsApp",
     "contactWhatsappLong": "Contact us on WhatsApp",
-    "viewAllProducts": "View all products"
+    "viewAllProducts": "View all products",
+    "back": "Back",
+    "backTo": "Back to {name}"
   },
   "nav": {
     "home": "Home",
